@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
+import { getAccountDisplayEmail, getAccountDisplayName } from '../lib/userDisplay.ts';
 import { ThemeToggle } from './ThemeToggle.tsx';
 
 interface WorkspaceLayoutProps {
@@ -113,8 +114,8 @@ export function WorkspaceLayout({ breadcrumbs, actions, children }: WorkspaceLay
 
         <div className="flex items-center justify-between gap-2 px-2 py-1">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-[#172B45] truncate">{user?.name}</p>
-            <p className="text-xs text-[#71849B] truncate">{user?.email}</p>
+            <p className="text-sm font-medium text-[#172B45] truncate">{getAccountDisplayName(user)}</p>
+            <p className="text-xs text-[#71849B] truncate">{getAccountDisplayEmail(user)}</p>
           </div>
           <button
             type="button"

@@ -63,6 +63,7 @@ export function buildGitHubOAuthUrl(state: string, loginFlow = false): string {
 export async function exchangeGitHubCode(code: string, loginFlow = false): Promise<{
   accessToken: string;
   username: string;
+  name: string;
   avatarUrl?: string;
 }> {
   const callbackUri = env.githubCallbackUrl || `${env.appUrl}/auth/github/callback`;
@@ -95,10 +96,11 @@ export async function exchangeGitHubCode(code: string, loginFlow = false): Promi
   if (!userRes.ok) {
     throw new Error('Failed to fetch GitHub user profile.');
   }
-  const profile = (await userRes.json()) as { login: string; avatar_url?: string };
+  const profile = (await userRes.json()) as { login: string; name?: string | null; avatar_url?: string };
   return {
     accessToken: tokenData.access_token,
     username: profile.login,
+    name: profile.name?.trim() || profile.login,
     avatarUrl: profile.avatar_url,
   };
 }

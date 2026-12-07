@@ -12,6 +12,7 @@ import {
 import type { DashboardOverviewDTO } from '../../shared/types.ts';
 import { api } from '../lib/api.ts';
 import { useAuth } from '../context/AuthContext.tsx';
+import { getAccountDisplayName } from '../lib/userDisplay.ts';
 import { WorkspaceLayout } from '../components/WorkspaceLayout.tsx';
 
 export function DashboardPage() {
@@ -71,7 +72,7 @@ export function DashboardPage() {
           <div className="relative max-w-2xl">
             <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[.18em] text-[#187CC8]">Your engineering overview</p>
             <h1 className="font-display text-3xl font-bold tracking-tight text-[#172B45] sm:text-4xl">
-              Welcome back, {user?.name?.split(' ')[0]}
+              Welcome back, {getAccountDisplayName(user).split(' ')[0]}
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[#536B84]">
               Your repositories, architecture, and AI insights—together in one workspace.

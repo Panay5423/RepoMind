@@ -101,10 +101,15 @@ export async function handleGitHubCallback(req: Request, res: Response): Promise
     }
 
     const gh = await exchangeGitHubCode(code);
-    const updated = await db.updateUser(decoded.uid, {
+    const currentUser = await db.findUserById(decoded.uid);
+    const userPatch = {
       githubAccessToken: gh.accessToken,
       githubUsername: gh.username,
       githubAvatarUrl: gh.avatarUrl,
+      ...(currentUser?.email.toLowerCase() === 'engineer@repomind.dev' ? { name: gh.name } : {}),
+    };
+    const updated = await db.updateUser(decoded.uid, {
+      ...userPatch,
     });
     if (!updated) throw new Error('The RepoMind account for this GitHub connection no longer exists.');
 

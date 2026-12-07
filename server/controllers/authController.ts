@@ -211,7 +211,7 @@ export async function handleGitHubLoginCallback(req: Request, res: Response): Pr
       // Auto-create account using GitHub profile
       const dummyHash = await bcrypt.hash(gh.accessToken + env.jwtSecret, 10);
       user = await db.createUser({
-        name: gh.username,
+        name: gh.name,
         email: `${gh.username}@github.oauth`, // placeholder — not a real email
         passwordHash: dummyHash,
         githubAccessToken: gh.accessToken,
@@ -222,6 +222,7 @@ export async function handleGitHubLoginCallback(req: Request, res: Response): Pr
       // Update the access token
       user = (await db.updateUser(user.id, {
         githubAccessToken: gh.accessToken,
+        ...(user.email.toLowerCase() === 'engineer@repomind.dev' ? { name: gh.name } : {}),
         githubAvatarUrl: gh.avatarUrl,
       })) ?? user;
     }
