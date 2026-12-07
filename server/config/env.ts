@@ -3,8 +3,13 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const defaultAppUrl =
+  process.env.NODE_ENV === 'production'
+    ? 'https://repomind-ncsk.onrender.com'
+    : 'http://localhost:3000';
+
 function normalizeAppUrl(raw: string | undefined): string {
-  const cleaned = (raw || 'http://localhost:3000')
+  const cleaned = (raw || defaultAppUrl)
     .trim()
     .replace(/^APP_URL\s*=\s*/i, '')
     .replace(/^['"]|['"]$/g, '')
@@ -14,8 +19,8 @@ function normalizeAppUrl(raw: string | undefined): string {
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
     return url.origin;
   } catch {
-    console.warn('[RepoMind] APP_URL is invalid; OAuth callback URLs will use http://localhost:3000.');
-    return 'http://localhost:3000';
+    console.warn(`[RepoMind] APP_URL is invalid; OAuth callback URLs will use ${defaultAppUrl}.`);
+    return defaultAppUrl;
   }
 }
 

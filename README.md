@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-The Express + Vite server listens on `http://localhost:3000`.
+The Express + Vite server listens on `http://localhost:3000`. For local GitHub OAuth testing, set `APP_URL=http://localhost:3000` and `GITHUB_CALLBACK_URL=http://localhost:3000/auth/github/callback` in `.env`.
 
 ## Production Build & Deployment
 
@@ -54,6 +54,6 @@ NODE_ENV=production npm start
 
 ### Deployment Checklist
 
-1. Set `GEMINI_API_KEY`, `JWT_SECRET`, `APP_URL`, and optionally `MONGODB_URI` in your host's environment secrets.
-2. If using GitHub OAuth, set `APP_URL` to the exact public app origin, then register `<APP_URL>/auth/github/callback` as the Authorization callback URL in your GitHub OAuth App settings. Both GitHub sign-in and account linking use this same callback. Configure `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` on the server, and set `GITHUB_CALLBACK_URL` only when it differs from that URL.
+1. In Render's environment settings, set `GEMINI_API_KEY`, `JWT_SECRET`, and `APP_URL=https://repomind-ncsk.onrender.com`; optionally set `MONGODB_URI`.
+2. If using GitHub OAuth, set `GITHUB_CALLBACK_URL=https://repomind-ncsk.onrender.com/auth/github/callback` and register that exact URL as the Authorization callback URL in your GitHub OAuth App settings. Configure `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` on the server. Both GitHub sign-in and account linking use this callback.
 3. Run `npm run build` (builds both the Vite client into `dist/` and bundles `server.ts` into `server.js`), then start with `npm start`.
