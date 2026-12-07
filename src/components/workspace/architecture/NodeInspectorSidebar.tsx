@@ -238,6 +238,9 @@ export function NodeInspectorSidebar({
     setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1600);
   };
 
+  const panelSurfaceClass =
+    'rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-12px_rgba(37,99,235,0.08)] p-5';
+
   if (selectedEdge) {
     const src = nodeMap.get(selectedEdge.source);
     const tgt = nodeMap.get(selectedEdge.target);
@@ -662,7 +665,11 @@ export function NodeInspectorSidebar({
           {/* 2. DEPENDENCIES & IMPACT */}
           <AccordionSection
             title="Dependencies & Impact"
-            count={impact ? impact.transitiveDependencies.length + impact.transitiveDependents.length : undefined}
+            count={
+              impact
+                ? impact.transitiveDependencies.length + impact.transitiveDependents.length
+                : undefined
+            }
             isOpen={openSections.dependencies}
             onToggle={() => toggleSection('dependencies')}
           >
@@ -769,7 +776,7 @@ export function NodeInspectorSidebar({
             )}
           </AccordionSection>
 
-          {/* 4. SOURCE CODE (Syntax-Highlighted Preview) */}
+          {/* 4. SOURCE CODE (High-Contrast Deep Navy #0B1F3A Syntax Preview) */}
           {selectedNode.codePreview && (
             <AccordionSection
               title="Source Code"

@@ -6,6 +6,16 @@
     --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --rm-blue: #2563EB;
+    --rm-electric: #3B82F6;
+    --rm-navy: #0B1F3A;
+    --rm-sky: #60A5FA;
+    --rm-bg: #F8FAFC;
+    --rm-card: #FFFFFF;
+    --rm-text: #0F172A;
+    --rm-muted: #64748B;
+    --rm-border: #E2E8F0;
   }
 
   body {
@@ -24,12 +34,52 @@
   }
 }
 
+.arch-blueprint-bg {
+  background-image: radial-gradient(#CBD5E1 1.1px, transparent 1.1px);
+  background-size: 24px 24px;
+}
+
+.arch-blueprint-light {
+  background-image: radial-gradient(#CBD5E1 1.1px, transparent 1.1px);
+  background-size: 24px 24px;
+}
+
+.rm-ambient-mesh {
+  background-image:
+    radial-gradient(at 14% 10%, rgba(59, 130, 246, 0.08) 0px, transparent 48%),
+    radial-gradient(at 88% 8%, rgba(96, 165, 250, 0.09) 0px, transparent 42%);
+}
+
+.rm-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(37, 99, 235, 0.06);
+}
+
+.rm-card-interactive {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(37, 99, 235, 0.06);
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rm-card-interactive:hover {
+  border-color: #93C5FD;
+  box-shadow:
+    0 0 0 1px rgba(59, 130, 246, 0.14),
+    0 12px 30px -10px rgba(37, 99, 235, 0.16);
+}
+
 /* Tabular numerals for all metrics & line counts */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom sleek scrollbars */
+/* Custom sleek light scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -40,12 +90,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
+  background: rgba(100, 116, 139, 0.25);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(37, 99, 235, 0.4);
 }
 
 /* React Flow workspace controls */
@@ -104,10 +154,13 @@
 
 /* Subtle dot-grid drift when grid is enabled (very low amplitude, compositor friendly) */
 .arch-canvas-vignette {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
   background: radial-gradient(
     ellipse at center,
-    transparent 58%,
-    rgba(8, 11, 18, 0.65) 100%
+    transparent 62%,
+    rgba(226, 232, 240, 0.45) 100%
   );
 }
 
@@ -163,7 +216,7 @@
 .repomind-prose {
   color: #405873;
   font-size: 0.9375rem;
-  line-height: 1.65;
+  line-height: 1.68;
 }
 
 .repomind-prose h1,
@@ -199,10 +252,11 @@
 }
 
 .repomind-prose code:not(pre code) {
-  background: rgba(59, 130, 246, 0.12);
-  color: #93C5FD;
-  padding: 0.12rem 0.35rem;
-  border-radius: 4px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #DBEAFE;
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
   font-size: 0.84em;
 }
 
@@ -220,6 +274,7 @@
 .repomind-prose pre code {
   color: #243b55;
   background: transparent;
+  border: 0;
   padding: 0;
 }
 
@@ -355,7 +410,7 @@ html[data-theme='dark'] .arch-light-theme .react-flow__edge-path { stroke: #7777
 html[data-theme='dark'] .arch-light-theme .react-flow__edge.selected .react-flow__edge-path { stroke: #FFFFFF !important; }
 
 .repomind-prose a {
-  color: #60A5FA;
+  color: #2563EB;
   text-decoration: underline;
   text-underline-offset: 2px;
 }

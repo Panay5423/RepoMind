@@ -1,5 +1,7 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { GitFork } from 'lucide-react';
 import { ToastProvider } from './context/ToastContext.tsx';
 import { AuthProvider, useAuth } from './context/AuthContext.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
@@ -25,6 +27,73 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/auth" replace />;
   }
   return <>{children}</>;
+}
+
+function PageFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function AnimatedRoutes() {
+  const location = useLocation();
+  // Keep workspace path stable across tab query-param switches so workspace tabs animate internally
+  const routeKey = location.pathname;
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={routeKey}>
+        <Route
+          path="/"
+          element={
+            <PageFrame>
+              <LandingPage />
+            </PageFrame>
+          }
+        />
+        <Route
+          path="/auth"
+          element={
+            <PageFrame>
+              <AuthPage />
+            </PageFrame>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/repositories"
+          element={
+            <ProtectedRoute>
+              <RepositoriesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/repositories/:id"
+          element={
+            <ProtectedRoute>
+              <RepoWorkspacePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AnimatePresence>
+  );
 }
 
 export default function App() {

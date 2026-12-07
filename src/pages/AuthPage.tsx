@@ -127,6 +127,7 @@ export function AuthPage() {
 
   const [mode, setMode] = useState<Mode>(initialMode);
   const [name, setName] = useState('');
+  const [roleTitle, setRoleTitle] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);

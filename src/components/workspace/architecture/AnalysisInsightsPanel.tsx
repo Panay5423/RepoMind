@@ -37,6 +37,9 @@ export function AnalysisInsightsPanel({
     { label: 'Circular Cycles', value: m.circularDependencyCount, warn: m.circularDependencyCount > 0 },
   ];
 
+  const sectionCardClass =
+    'rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-10px_rgba(37,99,235,0.06)] p-5 space-y-4';
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}

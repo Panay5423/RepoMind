@@ -416,7 +416,7 @@ export function SymbolExplorerPanel({
                       <td className="py-2 px-3 text-slate-500">
                         {v.scope} · {v.exported ? 'exported' : 'local'}
                       </td>
-                      <td className="py-2 px-3">
+                      <td className="py-2.5 px-3">
                         <button
                           type="button"
                           onClick={() => onOpenFile(v.filePath, v.line)}

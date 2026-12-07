@@ -35,11 +35,13 @@ const HEADER_H = 56;
 const PADDING = 48;
 
 function sanitizeFilename(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'repomind';
+  return (
+    value
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'repomind'
+  );
 }
 
 function escapeXml(s: string): string {
@@ -100,9 +102,7 @@ export function buildArchitectureSvg(params: {
   const height = Math.max(580, Math.ceil(maxY - minY + HEADER_H + PADDING * 2));
 
   // Per-relation colored arrowheads
-  const usedRelations = Array.from(
-    new Set<GraphEdgeRelation>(edges.map((e) => e.relation))
-  );
+  const usedRelations = Array.from(new Set<GraphEdgeRelation>(edges.map((e) => e.relation)));
   const markerDefs = usedRelations
     .map((rel) => {
       const style = RELATION_META[rel] || RELATION_META.IMPORTS;
