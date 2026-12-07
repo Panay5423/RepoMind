@@ -36,7 +36,9 @@ export function isGitHubOAuthConfigured(): boolean {
   return Boolean(env.githubClientId && env.githubClientSecret);
 }
 
-export function buildGitHubOAuthUrl(state: string): string {
+export function buildGitHubOAuthUrl(state: string, loginFlow = false): string {
+  // GitHub OAuth Apps have one registered callback URL. Both sign-in and
+  // account-linking use it; the signed state purpose selects the flow.
   const callbackUri = env.githubCallbackUrl || `${env.appUrl}/auth/github/callback`;
   const params = new URLSearchParams({
     client_id: env.githubClientId,
@@ -47,7 +49,7 @@ export function buildGitHubOAuthUrl(state: string): string {
   return `https://github.com/login/oauth/authorize?${params.toString()}`;
 }
 
-export async function exchangeGitHubCode(code: string): Promise<{
+export async function exchangeGitHubCode(code: string, loginFlow = false): Promise<{
   accessToken: string;
   username: string;
   avatarUrl?: string;
@@ -59,6 +61,7 @@ export async function exchangeGitHubCode(code: string): Promise<{
       Accept: 'application/json',
       'Content-Type': 'application/json',
     },
+    signal: AbortSignal.timeout(15_000),
     body: JSON.stringify({
       client_id: env.githubClientId,
       client_secret: env.githubClientSecret,
@@ -76,6 +79,7 @@ export async function exchangeGitHubCode(code: string): Promise<{
 
   const userRes = await fetch('https://api.github.com/user', {
     headers: githubHeaders(tokenData.access_token),
+    signal: AbortSignal.timeout(15_000),
   });
   if (!userRes.ok) {
     throw new Error('Failed to fetch GitHub user profile.');
@@ -91,7 +95,7 @@ export async function exchangeGitHubCode(code: string): Promise<{
 export async function listUserGitHubRepos(token: string): Promise<GitHubRepoSummary[]> {
   const res = await fetch(
     'https://api.github.com/user/repos?sort=updated&per_page=50&affiliation=owner,collaborator,organization_member',
-    { headers: githubHeaders(token) }
+    { headers: githubHeaders(token), signal: AbortSignal.timeout(15_000) }
   );
   if (!res.ok) {
     const errText = await res.text();
@@ -125,14 +129,24 @@ export async function listUserGitHubRepos(token: string): Promise<GitHubRepoSumm
 }
 
 export function parseGitHubRepoInput(input: string): { owner: string; repo: string } {
-  const trimmed = input.trim().replace(/\.git$/, '').replace(/\/+$/, '');
-  const urlMatch = trimmed.match(/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)/i);
-  if (urlMatch) {
-    return { owner: urlMatch[1], repo: urlMatch[2] };
+  const trimmed = input.trim();
+  let owner: string | undefined;
+  let repo: string | undefined;
+  if (/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(trimmed)) {
+    [owner, repo] = trimmed.split('/');
+  } else {
+    try {
+      const url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+      if (url.hostname.toLowerCase() !== 'github.com' || url.username || url.password || url.port) throw new Error();
+      const segments = url.pathname.split('/').filter(Boolean);
+      if (segments.length >= 2) [owner, repo] = segments;
+    } catch {
+      throw new Error('Enter a valid GitHub repository URL or owner/repo slug (e.g. honojs/hono).');
+    }
   }
-  const slugMatch = trimmed.match(/^([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)$/);
-  if (slugMatch) {
-    return { owner: slugMatch[1], repo: slugMatch[2] };
+  repo = repo?.replace(/\.git$/i, '');
+  if (owner && repo && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(owner) && /^[A-Za-z0-9_.-]+$/.test(repo)) {
+    return { owner, repo };
   }
   throw new Error('Enter a valid GitHub repository URL or owner/repo slug (e.g. honojs/hono).');
 }
@@ -168,6 +182,9 @@ export async function fetchGitHubRepositoryFiles(params: {
   files: RawRepoFile[];
 }> {
   const { owner, repo, token } = params;
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repo)) {
+    throw new Error('Invalid GitHub repository owner or name.');
+  }
   const headers = githubHeaders(token);
 
   let name = repo;
@@ -177,7 +194,14 @@ export async function fetchGitHubRepositoryFiles(params: {
   let htmlUrl = `https://github.com/${owner}/${repo}`;
 
   // 1. Try metadata endpoint (single API call)
-  const metaRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  let metaRes: Response;
+  try {
+    metaRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, { headers, signal: controller.signal });
+  } catch (error) {
+    throw new Error(error instanceof Error && error.name === 'AbortError' ? 'GitHub repository lookup timed out.' : 'Unable to reach GitHub. Please try again.');
+  } finally { clearTimeout(timeout); }
   if (metaRes.ok) {
     const meta = (await metaRes.json()) as {
       name: string;
@@ -195,6 +219,9 @@ export async function fetchGitHubRepositoryFiles(params: {
     throw new Error(
       `Repository ${owner}/${repo} was not found or is private (connect GitHub OAuth for private repos).`
     );
+  } else if (!metaRes.ok) {
+    if (metaRes.status === 403 && metaRes.headers.get('x-ratelimit-remaining') === '0') throw new Error('GitHub API rate limit reached. Please wait and try again.');
+    throw new Error(`GitHub could not read this repository (HTTP ${metaRes.status}).`);
   }
 
   // 2. Download entire archive in 1 HTTP call (avoids N-file GitHub API rate limits)

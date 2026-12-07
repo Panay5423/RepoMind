@@ -38,6 +38,7 @@ export interface NodeKindStyle {
   accentText: string;
   borderClass: string;
   bgClass: string;
+  badgeClass: string;
   hexColor: string;
   icon: typeof Box;
 }
@@ -45,194 +46,218 @@ export interface NodeKindStyle {
 export const NODE_KIND_META: Record<GraphNodeKind, NodeKindStyle> = {
   application: {
     label: 'Application',
-    accentText: 'text-[#60A5FA]',
-    borderClass: 'border-[#202A3A] hover:border-[#60A5FA]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#60A5FA',
+    accentText: 'text-blue-600',
+    borderClass: 'border-blue-200/90 hover:border-blue-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-blue-50 border-blue-200/80',
+    hexColor: '#2563EB',
     icon: Globe,
   },
   module: {
     label: 'Module',
-    accentText: 'text-[#A78BFA]',
-    borderClass: 'border-[#202A3A] hover:border-[#A78BFA]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#A78BFA',
+    accentText: 'text-indigo-600',
+    borderClass: 'border-indigo-200/90 hover:border-indigo-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-indigo-50 border-indigo-200/80',
+    hexColor: '#4F46E5',
     icon: FolderTree,
   },
   component: {
     label: 'Component',
-    accentText: 'text-[#22D3EE]',
-    borderClass: 'border-[#202A3A] hover:border-[#22D3EE]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#22D3EE',
+    accentText: 'text-sky-600',
+    borderClass: 'border-sky-200/90 hover:border-sky-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-sky-50 border-sky-200/80',
+    hexColor: '#0284C7',
     icon: Layers,
   },
   class: {
     label: 'Class',
-    accentText: 'text-[#FBBF24]',
-    borderClass: 'border-[#202A3A] hover:border-[#FBBF24]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#FBBF24',
+    accentText: 'text-amber-600',
+    borderClass: 'border-sky-200/90 hover:border-amber-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-amber-50 border-amber-200/80',
+    hexColor: '#D97706',
     icon: Box,
   },
   function: {
     label: 'Function',
-    accentText: 'text-[#A78BFA]',
-    borderClass: 'border-[#202A3A] hover:border-[#A78BFA]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#A78BFA',
+    accentText: 'text-blue-600',
+    borderClass: 'border-blue-200/90 hover:border-blue-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-blue-50 border-blue-200/80',
+    hexColor: '#2563EB',
     icon: Braces,
   },
   method: {
     label: 'Method',
-    accentText: 'text-[#A78BFA]',
-    borderClass: 'border-[#202A3A] hover:border-[#A78BFA]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#A78BFA',
+    accentText: 'text-indigo-600',
+    borderClass: 'border-indigo-200/90 hover:border-indigo-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-indigo-50 border-indigo-200/80',
+    hexColor: '#4F46E5',
     icon: Play,
   },
   object: {
     label: 'Object',
-    accentText: 'text-[#22D3EE]',
-    borderClass: 'border-[#202A3A] hover:border-[#22D3EE]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#22D3EE',
+    accentText: 'text-cyan-600',
+    borderClass: 'border-cyan-200/90 hover:border-cyan-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-cyan-50 border-cyan-200/80',
+    hexColor: '#0891B2',
     icon: Sliders,
   },
   variable: {
     label: 'Variable',
-    accentText: 'text-[#94A3B8]',
-    borderClass: 'border-[#202A3A] hover:border-[#64748B]',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#94A3B8',
+    accentText: 'text-slate-600',
+    borderClass: 'border-sky-200/90 hover:border-blue-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-slate-100 border-slate-200',
+    hexColor: '#475569',
     icon: Variable,
   },
   constant: {
     label: 'Constant',
-    accentText: 'text-[#22D3EE]',
-    borderClass: 'border-[#202A3A] hover:border-[#22D3EE]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#22D3EE',
+    accentText: 'text-sky-600',
+    borderClass: 'border-sky-200/90 hover:border-sky-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-sky-50 border-sky-200/80',
+    hexColor: '#0284C7',
     icon: Lock,
   },
   interface: {
     label: 'Interface',
-    accentText: 'text-[#34D399]',
-    borderClass: 'border-[#202A3A] hover:border-[#34D399]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#34D399',
+    accentText: 'text-emerald-600',
+    borderClass: 'border-sky-200/90 hover:border-emerald-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-emerald-50 border-emerald-200/80',
+    hexColor: '#059669',
     icon: GitBranch,
   },
   type: {
     label: 'Type',
-    accentText: 'text-[#34D399]',
-    borderClass: 'border-[#202A3A] hover:border-[#34D399]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#34D399',
+    accentText: 'text-teal-600',
+    borderClass: 'border-sky-200/90 hover:border-teal-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-teal-50 border-teal-200/80',
+    hexColor: '#0D9488',
     icon: Terminal,
   },
   api_endpoint: {
     label: 'API Endpoint',
-    accentText: 'text-[#60A5FA]',
-    borderClass: 'border-[#202A3A] hover:border-[#60A5FA]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#60A5FA',
+    accentText: 'text-blue-600',
+    borderClass: 'border-blue-200/90 hover:border-blue-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-blue-50 border-blue-200/80',
+    hexColor: '#2563EB',
     icon: Webhook,
   },
   controller: {
     label: 'Controller',
-    accentText: 'text-[#60A5FA]',
-    borderClass: 'border-[#202A3A] hover:border-[#60A5FA]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#60A5FA',
+    accentText: 'text-blue-700',
+    borderClass: 'border-blue-200/90 hover:border-blue-500',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-blue-50 border-blue-200/80',
+    hexColor: '#1D4ED8',
     icon: Cpu,
   },
   service: {
     label: 'Service',
-    accentText: 'text-[#22D3EE]',
-    borderClass: 'border-[#202A3A] hover:border-[#22D3EE]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#22D3EE',
+    accentText: 'text-sky-600',
+    borderClass: 'border-sky-200/90 hover:border-sky-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-sky-50 border-sky-200/80',
+    hexColor: '#0284C7',
     icon: Server,
   },
   middleware: {
     label: 'Middleware',
-    accentText: 'text-[#FBBF24]',
-    borderClass: 'border-[#202A3A] hover:border-[#FBBF24]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#FBBF24',
+    accentText: 'text-amber-600',
+    borderClass: 'border-sky-200/90 hover:border-amber-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-amber-50 border-amber-200/80',
+    hexColor: '#D97706',
     icon: Shield,
   },
   database: {
     label: 'Database',
-    accentText: 'text-[#34D399]',
-    borderClass: 'border-[#202A3A] hover:border-[#34D399]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#34D399',
+    accentText: 'text-emerald-600',
+    borderClass: 'border-emerald-200/90 hover:border-emerald-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-emerald-50 border-emerald-200/80',
+    hexColor: '#059669',
     icon: Database,
   },
   collection: {
     label: 'Collection',
-    accentText: 'text-[#34D399]',
-    borderClass: 'border-[#202A3A] hover:border-[#34D399]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#34D399',
+    accentText: 'text-emerald-600',
+    borderClass: 'border-emerald-200/90 hover:border-emerald-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-emerald-50 border-emerald-200/80',
+    hexColor: '#059669',
     icon: Database,
   },
   model: {
     label: 'Model',
-    accentText: 'text-[#34D399]',
-    borderClass: 'border-[#202A3A] hover:border-[#34D399]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#34D399',
+    accentText: 'text-emerald-600',
+    borderClass: 'border-emerald-200/90 hover:border-emerald-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-emerald-50 border-emerald-200/80',
+    hexColor: '#059669',
     icon: Database,
   },
   route: {
     label: 'Route',
-    accentText: 'text-[#A78BFA]',
-    borderClass: 'border-[#202A3A] hover:border-[#A78BFA]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#A78BFA',
+    accentText: 'text-indigo-600',
+    borderClass: 'border-indigo-200/90 hover:border-indigo-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-indigo-50 border-indigo-200/80',
+    hexColor: '#4F46E5',
     icon: Workflow,
   },
   event: {
     label: 'Event',
-    accentText: 'text-[#FBBF24]',
-    borderClass: 'border-[#202A3A] hover:border-[#FBBF24]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#FBBF24',
+    accentText: 'text-amber-600',
+    borderClass: 'border-sky-200/90 hover:border-amber-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-amber-50 border-amber-200/80',
+    hexColor: '#D97706',
     icon: Zap,
   },
   socket: {
     label: 'Socket',
-    accentText: 'text-[#A78BFA]',
-    borderClass: 'border-[#202A3A] hover:border-[#A78BFA]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#A78BFA',
+    accentText: 'text-indigo-600',
+    borderClass: 'border-indigo-200/90 hover:border-indigo-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-indigo-50 border-indigo-200/80',
+    hexColor: '#4F46E5',
     icon: Radio,
   },
   external_dependency: {
     label: 'External Pkg',
-    accentText: 'text-[#FB7185]',
-    borderClass: 'border-[#202A3A] hover:border-[#FB7185]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#FB7185',
+    accentText: 'text-rose-600',
+    borderClass: 'border-rose-200/90 hover:border-rose-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-rose-50 border-rose-200/80',
+    hexColor: '#E11D48',
     icon: Package,
   },
   background_worker: {
     label: 'Worker',
-    accentText: 'text-[#FBBF24]',
-    borderClass: 'border-[#202A3A] hover:border-[#FBBF24]/50',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#FBBF24',
+    accentText: 'text-sky-700',
+    borderClass: 'border-sky-200/90 hover:border-sky-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-sky-50 border-sky-200/80',
+    hexColor: '#0369A1',
     icon: Activity,
   },
   file: {
     label: 'Source File',
-    accentText: 'text-[#94A3B8]',
-    borderClass: 'border-[#202A3A] hover:border-[#60A5FA]/40',
-    bgClass: 'bg-[#101623]',
-    hexColor: '#64748B',
+    accentText: 'text-blue-600',
+    borderClass: 'border-sky-200/90 hover:border-blue-400',
+    bgClass: 'bg-white',
+    badgeClass: 'bg-sky-50 border-sky-200/80',
+    hexColor: '#3B82F6',
     icon: FileCode2,
   },
 };
@@ -245,22 +270,22 @@ export interface RelationStyle {
 }
 
 export const RELATION_META: Record<GraphEdgeRelation, RelationStyle> = {
-  IMPORTS: { color: '#475569', description: 'Static module import dependency' },
-  EXPORTS: { color: '#A78BFA', dash: '3 3', description: 'Symbol or member exported by module/class' },
-  CALLS: { color: '#60A5FA', description: 'Direct function or method invocation' },
-  USES: { color: '#22D3EE', dash: '5 3', description: 'Uses referenced symbol or utility' },
-  EXTENDS: { color: '#FBBF24', dash: '6 3', description: 'Class inheritance relationship' },
-  IMPLEMENTS: { color: '#34D399', dash: '4 4', description: 'Interface contract implementation' },
-  INSTANTIATES: { color: '#A78BFA', dash: '4 2', description: 'Constructs class instance with new' },
-  READS: { color: '#34D399', animated: true, description: 'Database or state read operation' },
-  WRITES: { color: '#FBBF24', animated: true, description: 'Database or state write/mutation' },
-  DEPENDS_ON: { color: '#FB7185', dash: '2 4', description: 'External package or module dependency' },
-  TRIGGERS: { color: '#FBBF24', animated: true, description: 'Emits socket event or triggers job' },
-  LISTENS_TO: { color: '#A78BFA', dash: '5 3', description: 'Subscribes or listens to event/socket' },
-  SENDS_DATA_TO: { color: '#60A5FA', animated: true, description: 'Transmits HTTP/API request payload' },
-  RETURNS: { color: '#22D3EE', dash: '3 3', description: 'Returns response or computed data' },
-  INJECTS: { color: '#A78BFA', dash: '6 2', description: 'Dependency injection via constructor' },
-  QUERIES: { color: '#34D399', animated: true, description: 'Executes database query' },
+  IMPORTS: { color: '#64748B', description: 'Static module import dependency' },
+  EXPORTS: { color: '#4F46E5', dash: '3 3', description: 'Symbol or member exported by module/class' },
+  CALLS: { color: '#2563EB', description: 'Direct function or method invocation' },
+  USES: { color: '#0284C7', dash: '5 3', description: 'Uses referenced symbol or utility' },
+  EXTENDS: { color: '#D97706', dash: '6 3', description: 'Class inheritance relationship' },
+  IMPLEMENTS: { color: '#059669', dash: '4 4', description: 'Interface contract implementation' },
+  INSTANTIATES: { color: '#6366F1', dash: '4 2', description: 'Constructs class instance with new' },
+  READS: { color: '#059669', animated: true, description: 'Database or state read operation' },
+  WRITES: { color: '#D97706', animated: true, description: 'Database or state write/mutation' },
+  DEPENDS_ON: { color: '#E11D48', dash: '2 4', description: 'External package or module dependency' },
+  TRIGGERS: { color: '#D97706', animated: true, description: 'Emits socket event or triggers job' },
+  LISTENS_TO: { color: '#4F46E5', dash: '5 3', description: 'Subscribes or listens to event/socket' },
+  SENDS_DATA_TO: { color: '#2563EB', animated: true, description: 'Transmits HTTP/API request payload' },
+  RETURNS: { color: '#0891B2', dash: '3 3', description: 'Returns response or computed data' },
+  INJECTS: { color: '#4F46E5', dash: '6 2', description: 'Dependency injection via constructor' },
+  QUERIES: { color: '#059669', animated: true, description: 'Executes database query' },
 };
 
 const LAYER_COLUMN_ORDER: Record<ArchitectureLayer, number> = {
@@ -569,7 +594,7 @@ export function buildStandaloneSvg(
       const midX = (x1 + x2) / 2;
       const midY = (y1 + y2) / 2 - 6;
       return `<path d="M ${x1} ${y1} C ${x1 + 60} ${y1}, ${x2 - 60} ${y2}, ${x2} ${y2}" fill="none" stroke="${rel.color}" stroke-width="1.6" ${rel.dash ? `stroke-dasharray="${rel.dash}"` : ''} marker-end="url(#arrow)" />
-<text x="${midX}" y="${midY}" fill="#94A3B8" font-family="monospace" font-size="10" text-anchor="middle">${escapeXml(e.label || e.relation)}</text>`;
+<text x="${midX}" y="${midY}" fill="#475569" font-family="monospace" font-size="10" text-anchor="middle">${escapeXml(e.label || e.relation)}</text>`;
     })
     .join('\n');
 
@@ -578,10 +603,10 @@ export function buildStandaloneSvg(
       const p = positions.get(n.id) || { x: 40, y: 40 };
       const meta = NODE_KIND_META[n.kind] || NODE_KIND_META.file;
       return `<g transform="translate(${p.x}, ${p.y})">
-  <rect width="${nodeW}" height="${nodeH}" rx="8" fill="#111827" stroke="${meta.hexColor}" stroke-opacity="0.65" stroke-width="1.2" />
-  <text x="12" y="22" fill="${meta.hexColor}" font-family="monospace" font-size="10">${escapeXml(meta.label)}</text>
-  <text x="12" y="42" fill="#F8FAFC" font-family="sans-serif" font-weight="600" font-size="13">${escapeXml(n.name.slice(0, 26))}</text>
-  <text x="12" y="62" fill="#94A3B8" font-family="monospace" font-size="10">${escapeXml((n.filePath || n.description).slice(0, 32))}</text>
+  <rect width="${nodeW}" height="${nodeH}" rx="10" fill="#FFFFFF" stroke="${meta.hexColor}" stroke-opacity="0.45" stroke-width="1.4" />
+  <text x="12" y="22" fill="${meta.hexColor}" font-family="monospace" font-size="10" font-weight="600">${escapeXml(meta.label)}</text>
+  <text x="12" y="42" fill="#0F172A" font-family="sans-serif" font-weight="600" font-size="13">${escapeXml(n.name.slice(0, 26))}</text>
+  <text x="12" y="62" fill="#475569" font-family="monospace" font-size="10">${escapeXml((n.filePath || n.description).slice(0, 32))}</text>
   <text x="12" y="77" fill="#64748B" font-family="monospace" font-size="9">in:${n.incomingCount} out:${n.outgoingCount}</text>
 </g>`;
     })
@@ -590,11 +615,11 @@ export function buildStandaloneSvg(
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${maxX}" height="${maxY}" viewBox="0 0 ${maxX} ${maxY}">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
     </marker>
   </defs>
-  <rect width="100%" height="100%" fill="#070A12" />
-  <text x="24" y="26" fill="#E2E8F0" font-family="sans-serif" font-weight="600" font-size="14">${escapeXml(title)}</text>
+  <rect width="100%" height="100%" fill="#F4F9FF" />
+  <text x="24" y="26" fill="#0F172A" font-family="sans-serif" font-weight="700" font-size="14">${escapeXml(title)}</text>
   ${edgeSvg}
   ${nodeSvg}
 </svg>`;

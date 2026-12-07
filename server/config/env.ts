@@ -3,6 +3,22 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+function normalizeAppUrl(raw: string | undefined): string {
+  const cleaned = (raw || 'http://localhost:3000')
+    .trim()
+    .replace(/^APP_URL\s*=\s*/i, '')
+    .replace(/^['"]|['"]$/g, '')
+    .replace(/\/+$/, '');
+  try {
+    const url = new URL(cleaned);
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
+    return url.origin;
+  } catch {
+    console.warn('[RepoMind] APP_URL is invalid; OAuth callback URLs will use http://localhost:3000.');
+    return 'http://localhost:3000';
+  }
+}
+
 const globalWithSecret = globalThis as typeof globalThis & { __repomindJwtSecret?: string };
 
 function getJwtSecret(): string {
@@ -21,12 +37,19 @@ function getJwtSecret(): string {
 export const env = {
   port: Number(process.env.PORT || 3000),
   nodeEnv: process.env.NODE_ENV || 'development',
-  appUrl: (process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, ''),
+  appUrl: normalizeAppUrl(process.env.APP_URL),
   mongodbUri: (process.env.MONGODB_URI || '').trim(),
   jwtSecret: getJwtSecret(),
   geminiApiKey: (process.env.GEMINI_API_KEY || '').trim(),
   githubClientId: (process.env.GITHUB_CLIENT_ID || '').trim(),
   githubClientSecret: (process.env.GITHUB_CLIENT_SECRET || '').trim(),
   githubCallbackUrl: (process.env.GITHUB_CALLBACK_URL || '').trim(),
+  githubLoginCallbackUrl: (process.env.GITHUB_LOGIN_CALLBACK_URL || '').trim(),
   githubFallbackToken: (process.env.GITHUB_TOKEN || '').trim(),
+  // Email / SMTP (use a Google App Password for Gmail)
+  smtpHost: (process.env.SMTP_HOST || 'smtp.gmail.com').trim(),
+  smtpPort: Number(process.env.SMTP_PORT || 587),
+  smtpUser: (process.env.SMTP_USER || '').trim(),
+  smtpPass: (process.env.SMTP_PASS || '').trim(),
+  smtpFrom: (process.env.SMTP_FROM || '').trim(),
 };

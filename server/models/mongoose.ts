@@ -9,6 +9,8 @@ const UserSchema = new Schema(
     githubAccessToken: { type: String, default: undefined },
     githubUsername: { type: String, default: undefined },
     githubAvatarUrl: { type: String, default: undefined },
+    passwordResetToken: { type: String, default: undefined, index: true },
+    passwordResetExpiry: { type: String, default: undefined },
   },
   { timestamps: true }
 );
@@ -159,6 +161,12 @@ const BugReportSchema = new Schema(
   { timestamps: true }
 );
 
+const OAuthTicketSchema = new Schema({
+  _id: { type: String, required: true },
+  userId: { type: String, required: true },
+  expiresAt: { type: Date, required: true, expires: 0 },
+});
+
 function getModel<T>(name: string, schema: Schema): Model<T> {
   return (mongoose.models[name] as Model<T>) || mongoose.model<T>(name, schema);
 }
@@ -172,4 +180,5 @@ export const MongooseModels = {
   Message: getModel('Message', MessageSchema),
   Documentation: getModel('Documentation', DocumentationSchema),
   BugReport: getModel('BugReport', BugReportSchema),
+  OAuthTicket: getModel('OAuthTicket', OAuthTicketSchema),
 };

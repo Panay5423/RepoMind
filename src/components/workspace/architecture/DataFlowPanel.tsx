@@ -47,14 +47,14 @@ export function DataFlowPanel({
 
   if (flows.length === 0) {
     return (
-      <div className="rounded-lg border border-[#202A3A] bg-[#101623] p-8 text-center">
-        <div className="w-10 h-10 rounded-lg border border-[#202A3A] bg-[#0D111B] flex items-center justify-center mx-auto mb-3">
-          <Workflow className="w-5 h-5 text-[#64748B]" />
+      <div className="rounded-xl border border-sky-200/90 bg-white p-8 text-center shadow-sm">
+        <div className="w-11 h-11 rounded-xl border border-sky-200 bg-sky-50 flex items-center justify-center mx-auto mb-3">
+          <Workflow className="w-5 h-5 text-blue-600" />
         </div>
-        <p className="text-[14px] font-semibold text-[#F1F5F9]">
+        <p className="text-[14px] font-semibold text-slate-900">
           No static request or event flows detected
         </p>
-        <p className="mt-1 text-[12px] text-[#94A3B8] max-w-md mx-auto">
+        <p className="mt-1 text-[12px] text-slate-600 max-w-md mx-auto">
           Execution chains are traced automatically from Express/NestJS routes, HTTP clients,
           WebSocket events, and background worker hooks.
         </p>
@@ -67,24 +67,24 @@ export function DataFlowPanel({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-lg border border-[#202A3A] bg-[#101623] p-4 space-y-4"
+      className="rounded-xl border border-sky-200/90 bg-white p-4 space-y-4 shadow-[0_8px_28px_-10px_rgba(37,99,235,0.12)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-[14px] font-semibold text-[#F1F5F9]">End-to-End Data Flow Tracer</h3>
-          <p className="text-[12px] text-[#94A3B8]">
+          <h3 className="text-[14px] font-bold text-slate-900">End-to-End Data Flow Tracer</h3>
+          <p className="text-[12px] text-slate-600">
             Select a traced execution chain to highlight its complete path on the File canvas.
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-0.5 p-0.5 rounded-lg bg-[#080B12] border border-[#202A3A]">
+        <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-xl bg-sky-50 border border-sky-200/80">
           <button
             type="button"
             onClick={() => setCategoryFilter('all')}
-            className={`px-2.5 h-7 text-[11px] font-medium rounded-md transition-colors ${
+            className={`px-2.5 h-7 text-[11px] font-medium rounded-lg transition-colors ${
               categoryFilter === 'all'
-                ? 'bg-[#151D2B] text-[#F1F5F9] border border-[#60A5FA]/35'
-                : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                ? 'bg-white text-blue-700 border border-blue-200 shadow-xs'
+                : 'text-slate-600 hover:text-blue-700'
             }`}
           >
             All ({flows.length})
@@ -94,10 +94,10 @@ export function DataFlowPanel({
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
-              className={`px-2.5 h-7 text-[11px] font-medium rounded-md transition-colors ${
+              className={`px-2.5 h-7 text-[11px] font-medium rounded-lg transition-colors ${
                 categoryFilter === cat
-                  ? 'bg-[#151D2B] text-[#F1F5F9] border border-[#60A5FA]/35'
-                  : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                  ? 'bg-white text-blue-700 border border-blue-200 shadow-xs'
+                  : 'text-slate-600 hover:text-blue-700'
               }`}
             >
               {CATEGORY_LABELS[cat] || cat}
@@ -116,21 +116,21 @@ export function DataFlowPanel({
                 key={flow.id}
                 type="button"
                 onClick={() => onSelectFlow(isSelected ? null : flow)}
-                className={`w-full text-left px-3 py-2 rounded-lg border transition-colors ${
+                className={`w-full text-left px-3 py-2.5 rounded-xl border transition-all ${
                   isSelected
-                    ? 'border-[#22D3EE]/50 bg-[#151D2B] text-[#F1F5F9]'
-                    : 'border-[#202A3A] bg-[#0D111B] text-[#94A3B8] hover:border-[#334155] hover:text-[#F1F5F9]'
+                    ? 'border-blue-500 bg-gradient-to-r from-blue-50 to-sky-50 text-slate-900 shadow-sm'
+                    : 'border-sky-100 bg-sky-50/40 text-slate-600 hover:border-blue-300 hover:bg-sky-50/80 hover:text-slate-900'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[12px] font-semibold truncate text-[#F1F5F9]">
+                  <span className="font-mono text-[12px] font-semibold truncate text-slate-900">
                     {flow.title}
                   </span>
-                  <span className="text-[10px] font-mono text-[#64748B] shrink-0 tabular-nums">
+                  <span className="px-1.5 py-0.5 rounded-full bg-white border border-sky-200 text-[10px] font-mono text-blue-700 shrink-0 tabular-nums">
                     {flow.steps.length} steps
                   </span>
                 </div>
-                <div className="mt-0.5 text-[11px] font-mono text-[#64748B] truncate">
+                <div className="mt-0.5 text-[11px] font-mono text-slate-500 truncate">
                   {CATEGORY_LABELS[flow.category]} · {flow.entryPoint}
                 </div>
               </button>
@@ -139,22 +139,22 @@ export function DataFlowPanel({
         </div>
 
         {/* Visual Step Pipeline */}
-        <div className="lg:col-span-8 rounded-lg border border-[#202A3A] bg-[#0D111B] p-4 flex flex-col justify-between">
+        <div className="lg:col-span-8 rounded-xl border border-sky-200/80 bg-gradient-to-br from-[#F8FBFF] to-[#EFF6FF] p-4 flex flex-col justify-between">
           {activeFlow ? (
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#202A3A] pb-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200/80 pb-2.5">
                 <div className="min-w-0">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#22D3EE]">
+                  <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-blue-600">
                     {CATEGORY_LABELS[activeFlow.category]}
                   </span>
-                  <h4 className="text-[13px] font-semibold text-[#F1F5F9] font-mono truncate">
+                  <h4 className="text-[13.5px] font-bold text-slate-900 font-mono truncate">
                     {activeFlow.title}
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => onSelectFlow(activeFlow)}
-                  className="h-8 px-3 rounded-lg border border-[#22D3EE]/40 bg-[#22D3EE]/15 hover:bg-[#22D3EE]/20 text-[12px] font-medium text-[#22D3EE] transition-colors shrink-0"
+                  className="h-8 px-3.5 rounded-lg bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-[12px] font-semibold text-white shadow-sm shadow-blue-500/20 transition-all shrink-0"
                 >
                   Highlight Path on Graph
                 </button>
@@ -166,15 +166,25 @@ export function DataFlowPanel({
                   const Icon = meta.icon;
                   return (
                     <div key={`${step.nodeId}-${idx}`} className="flex items-center gap-2">
-                      <div className="rounded-lg border border-[#202A3A] bg-[#101623] hover:bg-[#151D2B] px-3 py-2 min-w-[164px] max-w-[228px] transition-colors">
-                        <div className={`inline-flex items-center gap-1 text-[10px] font-mono ${meta.accentText}`}>
-                          <Icon className="w-3 h-3 shrink-0" />
-                          <span>{meta.label}</span>
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.16, delay: idx * 0.03 }}
+                        className="rounded-xl border border-sky-200 bg-white hover:border-blue-400 hover:shadow-md px-3 py-2.5 min-w-[168px] max-w-[232px] shadow-xs transition-all"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className={`inline-flex items-center gap-1 text-[10px] font-mono font-semibold ${meta.accentText}`}>
+                            <Icon className="w-3 h-3 shrink-0" />
+                            <span>{meta.label}</span>
+                          </div>
+                          <span className="w-4 h-4 rounded-full bg-blue-50 border border-blue-200 text-[9px] font-mono font-bold text-blue-700 flex items-center justify-center">
+                            {idx + 1}
+                          </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => onFocusNode(step.nodeId)}
-                          className="mt-0.5 block w-full text-left text-[12px] font-semibold text-[#F1F5F9] hover:text-[#60A5FA] truncate transition-colors"
+                          className="mt-1 block w-full text-left text-[12px] font-semibold text-slate-900 hover:text-blue-600 truncate transition-colors"
                         >
                           {step.name}
                         </button>
@@ -182,7 +192,7 @@ export function DataFlowPanel({
                           <button
                             type="button"
                             onClick={() => onOpenFile(step.filePath!, step.line)}
-                            className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-mono text-[#94A3B8] hover:text-[#60A5FA] truncate max-w-full transition-colors"
+                            className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-mono text-slate-500 hover:text-blue-600 truncate max-w-full transition-colors"
                           >
                             <span className="truncate">
                               {step.filePath}
@@ -191,13 +201,13 @@ export function DataFlowPanel({
                             <ExternalLink className="w-2.5 h-2.5 shrink-0" />
                           </button>
                         )}
-                      </div>
+                      </motion.div>
                       {idx < activeFlow.steps.length - 1 && (
                         <div className="flex flex-col items-center px-0.5">
-                          <span className="text-[9px] font-mono text-[#64748B]">
+                          <span className="text-[9px] font-mono font-medium text-blue-700">
                             {step.relationToNext || 'NEXT'}
                           </span>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#22D3EE]" />
+                          <ArrowRight className="w-3.5 h-3.5 text-blue-500" />
                         </div>
                       )}
                     </div>
@@ -206,7 +216,7 @@ export function DataFlowPanel({
               </div>
             </div>
           ) : (
-            <div className="text-[12px] text-[#64748B] py-8 text-center">
+            <div className="text-[12px] text-slate-500 py-8 text-center">
               Select a flow from the left list to inspect each step.
             </div>
           )}

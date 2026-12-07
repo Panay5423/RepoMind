@@ -54,7 +54,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
   return (
     <>
       {before}
-      <span className="text-[#FBBF24] bg-[#FBBF24]/15 rounded-sm px-0.5">{match}</span>
+      <span className="text-blue-700 bg-blue-100 rounded-sm px-0.5 font-semibold">{match}</span>
       {after}
     </>
   );
@@ -300,7 +300,7 @@ export function GlobalSearch({
   return (
     <div ref={containerRef} className="relative">
       <div className="relative flex items-center">
-        <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-3.5 h-3.5 text-blue-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           ref={inputRef}
           type="text"
@@ -315,24 +315,24 @@ export function GlobalSearch({
           }}
           onKeyDown={handleKeyDown}
           placeholder="Search nodes or paths..."
-          className={`h-8 w-52 sm:w-64 rounded-lg border bg-[#080B12] pl-8 ${
+          className={`h-8 w-52 sm:w-64 rounded-lg border bg-white pl-8 ${
             hasQuery ? 'pr-24' : 'pr-10'
-          } text-xs text-[#F1F5F9] placeholder-[#64748B] focus:outline-none transition-colors duration-150 ${
+          } text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition-all duration-150 ${
             hasQuery
-              ? 'border-[#FBBF24]/55 focus:border-[#FBBF24]'
-              : 'border-[#202A3A] hover:border-[#2D3B52] focus:border-[#60A5FA]'
+              ? 'border-blue-500 ring-2 ring-blue-500/15'
+              : 'border-sky-200 hover:border-blue-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15'
           }`}
         />
 
         {!hasQuery ? (
-          <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#64748B]">
+          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200/80 text-[9.5px] font-mono text-blue-600">
             ⌘K
           </span>
         ) : (
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
             <span
               className={`text-[10px] font-mono tabular-nums ${
-                currentViewMatchIds.size > 0 ? 'text-[#FBBF24]' : 'text-[#64748B]'
+                currentViewMatchIds.size > 0 ? 'text-blue-600 font-semibold' : 'text-slate-400'
               }`}
               title="Matching nodes highlighted in current view"
             >
@@ -345,7 +345,7 @@ export function GlobalSearch({
                 setOpen(false);
               }}
               aria-label="Clear search"
-              className="text-[#64748B] hover:text-[#F1F5F9] transition-colors"
+              className="text-slate-400 hover:text-slate-700 transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -360,10 +360,10 @@ export function GlobalSearch({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.985 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute right-0 mt-1.5 w-[22rem] sm:w-[27rem] rounded-xl border border-[#202A3A] bg-[#101623] shadow-2xl z-50 overflow-hidden"
+            className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-[22rem] sm:w-[27rem] rounded-xl border border-sky-200 bg-white shadow-[0_20px_50px_-12px_rgba(37,99,235,0.24)] z-50 overflow-hidden"
           >
             {/* Level Scope Filter Bar */}
-            <div className="px-3 py-2 border-b border-[#202A3A] bg-[#0D111B] flex items-center justify-between gap-2">
+            <div className="px-3 py-2 border-b border-sky-100 bg-sky-50/70 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1">
                 {(['all', 'system', 'module', 'file', 'code'] as const).map((lvl) => (
                   <button
@@ -371,26 +371,28 @@ export function GlobalSearch({
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setLevelScope(lvl)}
-                    className={`px-2 py-0.5 rounded text-[10px] font-mono capitalize transition-colors ${
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-medium capitalize transition-colors ${
                       levelScope === lvl
-                        ? 'bg-[#60A5FA]/15 text-[#60A5FA] border border-[#60A5FA]/30'
-                        : 'text-[#64748B] hover:text-[#F1F5F9] hover:bg-[#151D2B] border border-transparent'
+                        ? 'bg-blue-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-blue-700 hover:bg-white border border-transparent'
                     }`}
                   >
                     {lvl}
                   </button>
                 ))}
               </div>
-              <span className="text-[10px] font-mono text-[#64748B] tabular-nums">
+              <span className="text-[10px] font-mono text-slate-500 tabular-nums">
                 {rankedResults.length} hit{rankedResults.length === 1 ? '' : 's'}
               </span>
             </div>
 
             {rankedResults.length === 0 ? (
               <div className="px-4 py-7 text-center">
-                <FileCode2 className="w-5 h-5 text-[#64748B] mx-auto mb-2" />
-                <p className="text-xs text-[#F1F5F9]">No nodes match &ldquo;{query.trim()}&rdquo;</p>
-                <p className="text-[11px] text-[#64748B] mt-0.5">
+                <FileCode2 className="w-5 h-5 text-sky-400 mx-auto mb-2" />
+                <p className="text-xs font-medium text-slate-800">
+                  No nodes match &ldquo;{query.trim()}&rdquo;
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">
                   Try a file path, module name, function, or class.
                 </p>
               </div>
@@ -412,17 +414,17 @@ export function GlobalSearch({
                       }}
                       className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-center justify-between gap-2.5 border ${
                         isActive
-                          ? 'bg-[#151D2B] border-[#60A5FA]/35'
-                          : 'hover:bg-[#151D2B]/60 border-transparent'
+                          ? 'bg-sky-50 border-blue-300'
+                          : 'hover:bg-sky-50/50 border-transparent'
                       }`}
                     >
                       <div className="flex items-start gap-2.5 min-w-0">
                         <Icon className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${meta.accentText}`} />
                         <div className="min-w-0">
-                          <div className="text-xs font-medium text-[#F1F5F9] truncate">
+                          <div className="text-xs font-semibold text-slate-900 truncate">
                             <HighlightedText text={res.name} query={query} />
                           </div>
-                          <div className="text-[10.5px] font-mono text-[#94A3B8] truncate">
+                          <div className="text-[10.5px] font-mono text-slate-500 truncate">
                             {res.filePath ? (
                               <>
                                 <HighlightedText text={res.filePath} query={query} />
@@ -437,14 +439,17 @@ export function GlobalSearch({
 
                       <div className="flex items-center gap-2 shrink-0 text-[10px] font-mono">
                         {res.inCurrentView && (
-                          <span className="text-[#FBBF24]" title="Visible in current view">
+                          <span
+                            className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-700"
+                            title="Visible in current view"
+                          >
                             in view
                           </span>
                         )}
-                        <span className="text-[#64748B]">
+                        <span className="text-slate-500">
                           {res.level} · <span className={meta.accentText}>{meta.label}</span>
                         </span>
-                        {isActive && <CornerDownLeft className="w-3 h-3 text-[#60A5FA]" />}
+                        {isActive && <CornerDownLeft className="w-3 h-3 text-blue-600" />}
                       </div>
                     </button>
                   );
@@ -452,9 +457,9 @@ export function GlobalSearch({
               </div>
             )}
 
-            <div className="px-3 py-1.5 border-t border-[#202A3A] bg-[#0D111B] flex items-center justify-between text-[10px] text-[#64748B] font-mono">
+            <div className="px-3 py-1.5 border-t border-sky-100 bg-sky-50/60 flex items-center justify-between text-[10px] text-slate-500 font-mono">
               <span>↑↓ navigate · Enter focus · Esc close</span>
-              <span>Live canvas highlight</span>
+              <span className="text-blue-600 font-medium">Live canvas highlight</span>
             </div>
           </motion.div>
         )}
@@ -462,4 +467,3 @@ export function GlobalSearch({
     </div>
   );
 }
-

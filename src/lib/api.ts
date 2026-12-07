@@ -91,6 +91,21 @@ export const api = {
         method: 'POST',
       }),
     me: () => request<{ user: PublicUser }>('/api/auth/me'),
+    githubLoginUrl: () => request<{ url: string }>('/api/auth/github-login-url'),
+    exchangeGitHubLoginTicket: (ticket: string) =>
+      request<{ token: string; user: PublicUser }>('/api/auth/github-login-exchange', {
+        method: 'POST', body: JSON.stringify({ ticket }),
+      }),
+    forgotPassword: (body: { email: string }) =>
+      request<{ ok: boolean; message: string }>('/api/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    resetPassword: (body: { token: string; password: string }) =>
+      request<{ token: string; user: PublicUser }>('/api/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
   },
 
   github: {

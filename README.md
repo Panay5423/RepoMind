@@ -33,7 +33,7 @@ Copy `.env.example` to `.env` and configure:
 | `JWT_SECRET` | Recommended | Secret for signing user JWTs (ephemeral secret generated in dev if omitted) |
 | `GITHUB_CLIENT_ID` | Optional | GitHub OAuth App Client ID for browsing private/user repositories |
 | `GITHUB_CLIENT_SECRET` | Optional | GitHub OAuth App Client Secret |
-| `GITHUB_CALLBACK_URL` | Optional | Explicit callback URL (defaults to `${APP_URL}/auth/github/callback`) |
+| `GITHUB_CALLBACK_URL` | Optional | The single registered callback URL (defaults to `${APP_URL}/auth/github/callback`) |
 
 ## Local Installation & Development
 
@@ -55,5 +55,5 @@ NODE_ENV=production npm start
 ### Deployment Checklist
 
 1. Set `GEMINI_API_KEY`, `JWT_SECRET`, `APP_URL`, and optionally `MONGODB_URI` in your host's environment secrets.
-2. If using GitHub OAuth, register `<APP_URL>/auth/github/callback` as the Authorization callback URL in your GitHub OAuth App settings and configure `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+2. If using GitHub OAuth, set `APP_URL` to the exact public app origin, then register `<APP_URL>/auth/github/callback` as the Authorization callback URL in your GitHub OAuth App settings. Both GitHub sign-in and account linking use this same callback. Configure `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` on the server, and set `GITHUB_CALLBACK_URL` only when it differs from that URL.
 3. Run `npm run build` (builds both the Vite client into `dist/` and bundles `server.ts` into `server.js`), then start with `npm start`.

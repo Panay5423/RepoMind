@@ -72,11 +72,11 @@ export function CodeViewerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-4xl h-full bg-[#0B0F19] border-l border-white/10 flex flex-col">
+      <div className="w-full max-w-4xl h-full bg-[#0B0F19] border-l border-white/10 flex flex-col shadow-2xl">
         <div className="h-14 px-5 border-b border-white/[0.08] flex items-center justify-between gap-4 bg-[#111827]">
           <div className="flex items-center gap-2.5 min-w-0">
             <FileCode2 className="w-4 h-4 text-blue-400 shrink-0" />
@@ -120,7 +120,7 @@ export function CodeViewerModal({
               {error}
             </div>
           ) : (
-            <div className="rounded-lg border border-white/[0.08] bg-[#070A12] overflow-x-auto">
+            <div className="code-editor rounded-lg border border-white/[0.08] bg-[#070A12] overflow-x-auto">
               {lines.map((line, idx) => {
                 const match = line.match(/^(\d+):\s?(.*)$/);
                 const lineNum = match ? Number(match[1]) : idx + 1;

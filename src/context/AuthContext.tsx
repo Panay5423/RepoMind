@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { PublicUser } from '../../shared/types.ts';
 import { api, getStoredToken, setStoredToken } from '../lib/api.ts';
 import { useToast } from './ToastContext.tsx';
@@ -9,6 +9,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   demoLogin: () => Promise<void>;
+  githubLogin: () => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
   connectGitHub: () => Promise<void>;
@@ -21,6 +22,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const { notify } = useToast();
+  const popupRef = useRef<Window | null>(null);
 
   const refreshUser = useCallback(async () => {
     const token = getStoredToken();
@@ -46,20 +48,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      const origin = event.origin || '';
-      if (
-        origin &&
-        !origin.endsWith('.run.app') &&
-        !origin.includes('localhost') &&
-        origin !== window.location.origin
-      ) {
-        return;
-      }
+      if (event.origin !== window.location.origin || event.source !== popupRef.current) return;
       if (event.data?.type === 'GITHUB_OAUTH_SUCCESS') {
         notify(`Connected GitHub account @${event.data.githubUsername}`, 'success');
         void refreshUser();
       } else if (event.data?.type === 'GITHUB_OAUTH_ERROR') {
         notify(event.data.error || 'GitHub authorization failed.', 'error');
+      } else if (event.data?.type === 'GITHUB_LOGIN_SUCCESS') {
+        const ticket = event.data.ticket;
+        if (typeof ticket !== 'string') return;
+        void api.auth.exchangeGitHubLoginTicket(ticket).then((result) => {
+          setStoredToken(result.token);
+          setUser(result.user);
+          notify(`Signed in with GitHub as @${event.data.githubUsername}.`, 'success');
+        }).catch((error: unknown) => {
+          notify(error instanceof Error ? error.message : 'GitHub sign-in could not be completed.', 'error');
+        });
+      } else if (event.data?.type === 'GITHUB_LOGIN_ERROR') {
+        notify(event.data.error || 'GitHub sign-in failed.', 'error');
+      } else if (event.data?.type === 'GITHUB_LOGIN_ERROR') {
+        notify(event.data.error || 'GitHub sign-in failed.', 'error');
       }
     };
     window.addEventListener('message', onMessage);
@@ -89,10 +97,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   }, []);
 
+  const githubLogin = useCallback(async () => {
+    try {
+      const { url } = await api.auth.githubLoginUrl();
+      const popup = window.open(url, 'repomind_github_login', 'width=640,height=740');
+      popupRef.current = popup;
+      if (!popup) {
+        notify('Popup was blocked by your browser. Please allow popups for this site.', 'error');
+      }
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Unable to start GitHub sign-in.', 'error');
+    }
+  }, [notify]);
+
   const connectGitHub = useCallback(async () => {
     try {
       const { url } = await api.github.authUrl();
       const popup = window.open(url, 'repomind_github_oauth', 'width=640,height=740');
+      popupRef.current = popup;
       if (!popup) {
         notify('Popup was blocked by your browser. Please allow popups for this site.', 'error');
       }
@@ -115,6 +137,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         register,
         demoLogin,
+        githubLogin,
         logout,
         refreshUser,
         connectGitHub,

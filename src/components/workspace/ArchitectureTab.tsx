@@ -34,6 +34,7 @@ import {
   RotateCcw,
   Scan,
   Share2,
+  Sparkles,
   Workflow,
   ZoomIn,
   ZoomOut,
@@ -51,6 +52,7 @@ import type {
 } from '../../../shared/types.ts';
 import { api } from '../../lib/api.ts';
 import { useToast } from '../../context/ToastContext.tsx';
+import { useTheme } from '../../context/ThemeContext.tsx';
 import {
   ArchSymbolNode,
   GroupContainerNode,
@@ -93,11 +95,31 @@ const edgeTypes = {
   archEdge: ArchRelationEdge,
 };
 
-const LEVEL_LABELS: Array<{ id: GraphLevel; label: string; short: string }> = [
-  { id: 'system', label: 'L1 System', short: 'System' },
-  { id: 'module', label: 'L2 Module', short: 'Module' },
-  { id: 'file', label: 'L3 File', short: 'File' },
-  { id: 'code', label: 'L4 Code', short: 'Code' },
+const LEVEL_LABELS: Array<{ id: GraphLevel; label: string; short: string; hint: string }> = [
+  {
+    id: 'system',
+    label: 'System Map',
+    short: 'System',
+    hint: 'High-level application tiers (Frontend, API, Services, Database) & external packages.',
+  },
+  {
+    id: 'module',
+    label: 'Modules',
+    short: 'Module',
+    hint: 'Feature folders & logical modules showing how subsystems connect.',
+  },
+  {
+    id: 'file',
+    label: 'Files',
+    short: 'File',
+    hint: 'Individual source files, controllers, components & routes with live imports.',
+  },
+  {
+    id: 'code',
+    label: 'Code',
+    short: 'Code',
+    hint: 'Functions, classes & call chains. Double-click any File or Module to focus.',
+  },
 ];
 
 const LAYOUT_OPTIONS: Array<{ id: LayoutMode; label: string }> = [
@@ -114,6 +136,7 @@ function ArchitectureCanvasWorkspace({
   onOpenFile,
 }: ArchitectureTabProps) {
   const { notify } = useToast();
+  const { theme } = useTheme();
   const { fitView, setCenter, getNode, zoomIn, zoomOut } = useReactFlow();
   const [searchParams, setSearchParams] = useSearchParams();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -186,6 +209,7 @@ function ArchitectureCanvasWorkspace({
   const [manualOffsets, setManualOffsets] = useState<Map<string, { x: number; y: number }>>(new Map());
   const [layoutNonce, setLayoutNonce] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [guidedTourActive, setGuidedTourActive] = useState(false);
 
   const loadIntelligence = useCallback(
     async (refresh = false) => {
@@ -463,6 +487,31 @@ function ArchitectureCanvasWorkspace({
     [visibleGraphNodes, visibleGraphEdges, layoutMode, layoutNonce]
   );
 
+  useEffect(() => {
+    if (!guidedTourActive || visibleGraphNodes.length === 0) return;
+    const tourNodes = visibleGraphNodes.slice(0, 7);
+    let index = 0;
+    let timer = 0;
+    const visitNext = () => {
+      const node = tourNodes[index];
+      if (!node) {
+        setGuidedTourActive(false);
+        return;
+      }
+      setSelectedNodeId(node.id);
+      setFocusedNodeId(node.id);
+      const position = basePositions.get(node.id);
+      if (position) setCenter(position.x + 126, position.y + 50, {
+        zoom: 1.05,
+        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850,
+      });
+      index += 1;
+      timer = window.setTimeout(visitNext, index < tourNodes.length ? 1900 : 1250);
+    };
+    visitNext();
+    return () => window.clearTimeout(timer);
+  }, [guidedTourActive, visibleGraphNodes, basePositions, setCenter]);
+
   const computedFlow = useMemo(() => {
     const flowNodes: Node[] = [];
     const anchorId = focusedNodeId || selectedNodeId;
@@ -592,11 +641,11 @@ function ArchitectureCanvasWorkspace({
           (activeFlowActive && !isFlowEdge) || (anchorId && !highlight)
         );
         const markerColor = isEdgeSelected
-          ? '#FBBF24'
+          ? '#D97706'
           : isFlowEdge
-            ? '#22D3EE'
+            ? '#0284C7'
             : highlight
-              ? '#60A5FA'
+              ? '#2563EB'
               : relStyle.color;
 
         return {
@@ -861,50 +910,50 @@ function ArchitectureCanvasWorkspace({
     setTimeout(() => fitView({ padding: 0.2, duration: 300 }), 80);
   };
 
-  // LOADING STATE: Structured Topology Skeleton
+  // LOADING STATE: Light Blue & White Structured Topology Skeleton
   if (loading && !intelligence) {
     return (
-      <div className="space-y-3">
-        <div className="rounded-lg border border-[#202A3A] bg-[#0D111B] px-4 py-3 flex items-center justify-between gap-4">
+      <div className="arch-light-theme rounded-2xl border border-sky-200/90 bg-gradient-to-b from-white via-[#F7FBFF] to-[#EFF6FF] p-4 space-y-3.5 shadow-[0_20px_50px_-15px_rgba(37,99,235,0.16)]">
+        <div className="rounded-xl border border-sky-200/80 bg-white px-4 py-3 flex items-center justify-between gap-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#151D2B] animate-pulse" />
+            <div className="w-9 h-9 rounded-xl bg-sky-100 animate-pulse" />
             <div className="space-y-1.5">
-              <div className="h-3 w-28 rounded bg-[#151D2B] animate-pulse" />
-              <div className="h-5 w-48 rounded bg-[#151D2B] animate-pulse" />
+              <div className="h-3 w-28 rounded bg-sky-100 animate-pulse" />
+              <div className="h-5 w-48 rounded bg-blue-100/80 animate-pulse" />
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-8 w-56 rounded-lg bg-[#151D2B] animate-pulse hidden sm:block" />
-            <div className="h-8 w-44 rounded-lg bg-[#151D2B] animate-pulse" />
+            <div className="h-8 w-56 rounded-lg bg-sky-100/80 animate-pulse hidden sm:block" />
+            <div className="h-8 w-44 rounded-lg bg-blue-100/70 animate-pulse" />
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-          <div className="lg:col-span-8 h-[640px] rounded-lg border border-[#202A3A] bg-[#080B12] relative overflow-hidden flex flex-col items-center justify-center p-8">
+          <div className="lg:col-span-8 h-[640px] rounded-xl border border-sky-200/80 bg-gradient-to-br from-white via-[#F4F9FF] to-[#E6F2FF] relative overflow-hidden flex flex-col items-center justify-center p-8">
             <div className="relative w-full max-w-md space-y-5">
               <div className="flex items-center justify-between gap-6">
-                <div className="w-40 h-20 rounded-lg border border-[#202A3A] bg-[#101623] animate-pulse" />
-                <div className="w-40 h-20 rounded-lg border border-[#202A3A] bg-[#101623] animate-pulse" />
+                <div className="w-40 h-20 rounded-xl border border-sky-200 bg-white shadow-sm animate-pulse" />
+                <div className="w-40 h-20 rounded-xl border border-sky-200 bg-white shadow-sm animate-pulse" />
               </div>
               <div className="flex justify-center">
-                <div className="w-48 h-20 rounded-lg border border-[#60A5FA]/25 bg-[#101623] animate-pulse" />
+                <div className="w-48 h-20 rounded-xl border border-blue-300 bg-white shadow-md animate-pulse" />
               </div>
               <div className="flex items-center justify-between gap-6">
-                <div className="w-40 h-20 rounded-lg border border-[#202A3A] bg-[#101623] animate-pulse" />
-                <div className="w-40 h-20 rounded-lg border border-[#202A3A] bg-[#101623] animate-pulse" />
+                <div className="w-40 h-20 rounded-xl border border-sky-200 bg-white shadow-sm animate-pulse" />
+                <div className="w-40 h-20 rounded-xl border border-sky-200 bg-white shadow-sm animate-pulse" />
               </div>
             </div>
-            <div className="mt-6 flex items-center gap-2 text-[12px] font-mono text-[#94A3B8]">
-              <RefreshCw className="w-3.5 h-3.5 text-[#60A5FA] animate-spin" />
-              <span>Parsing repository AST and resolving dependency graph...</span>
+            <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 border border-sky-200 shadow-sm text-[12px] font-mono text-slate-600">
+              <RefreshCw className="w-3.5 h-3.5 text-blue-600 animate-spin" />
+              <span>Parsing repository AST and building visual architecture...</span>
             </div>
           </div>
 
-          <div className="lg:col-span-4 h-[640px] rounded-lg border border-[#202A3A] bg-[#101623] p-4 space-y-3 hidden lg:block">
-            <div className="h-14 rounded-lg bg-[#151D2B] animate-pulse" />
-            <div className="h-24 rounded-lg bg-[#0D111B] animate-pulse" />
-            <div className="h-28 rounded-lg bg-[#0D111B] animate-pulse" />
-            <div className="h-48 rounded-lg bg-[#080B12] animate-pulse" />
+          <div className="lg:col-span-4 h-[640px] rounded-xl border border-sky-200/80 bg-white p-4 space-y-3 hidden lg:block shadow-sm">
+            <div className="h-14 rounded-xl bg-sky-50 animate-pulse" />
+            <div className="h-24 rounded-xl bg-sky-50/70 animate-pulse" />
+            <div className="h-28 rounded-xl bg-blue-50/60 animate-pulse" />
+            <div className="h-48 rounded-xl bg-sky-50/50 animate-pulse" />
           </div>
         </div>
       </div>
@@ -914,27 +963,29 @@ function ArchitectureCanvasWorkspace({
   // ERROR STATE: Clear Diagnostic Card
   if (error || !intelligence) {
     return (
-      <div className="rounded-lg border border-[#FB7185]/35 bg-[#101623] p-10 text-center max-w-xl mx-auto my-8">
-        <div className="w-11 h-11 rounded-lg border border-[#FB7185]/30 bg-[#FB7185]/10 flex items-center justify-center mx-auto mb-3.5">
-          <AlertCircle className="w-5 h-5 text-[#FB7185]" />
+      <div className="arch-light-theme rounded-2xl border border-sky-200 bg-gradient-to-b from-white to-[#EFF6FF] p-8">
+        <div className="rounded-xl border border-rose-200 bg-white p-10 text-center max-w-xl mx-auto shadow-lg shadow-rose-500/5">
+          <div className="w-12 h-12 rounded-xl border border-rose-200 bg-rose-50 flex items-center justify-center mx-auto mb-3.5">
+            <AlertCircle className="w-5 h-5 text-rose-600" />
+          </div>
+          <h3 className="font-display text-[17px] font-semibold text-slate-900">
+            Unable to build AST Architecture Graph
+          </h3>
+          <p className="mt-1.5 text-[13px] text-slate-600">
+            {error || 'No source files indexed yet for this repository.'}
+          </p>
+          <p className="mt-1 text-[11px] font-mono text-slate-500">
+            Verify that repository files have been cloned and indexed, then retry static parsing.
+          </p>
+          <button
+            type="button"
+            onClick={() => void loadIntelligence(true)}
+            className="mt-5 inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-[12px] font-semibold text-white shadow-md shadow-blue-500/20 transition-all"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry AST Analysis</span>
+          </button>
         </div>
-        <h3 className="font-display text-[16px] font-semibold text-[#F1F5F9]">
-          Unable to build AST Architecture Graph
-        </h3>
-        <p className="mt-1.5 text-[13px] text-[#94A3B8]">
-          {error || 'No source files indexed yet for this repository.'}
-        </p>
-        <p className="mt-1 text-[11px] font-mono text-[#64748B]">
-          Verify that repository files have been cloned and indexed, then retry static parsing.
-        </p>
-        <button
-          type="button"
-          onClick={() => void loadIntelligence(true)}
-          className="mt-5 inline-flex items-center gap-2 h-8 px-4 rounded-lg border border-[#60A5FA]/40 bg-[#60A5FA]/15 hover:bg-[#60A5FA]/25 text-[12px] font-medium text-[#F1F5F9] transition-colors"
-        >
-          <RefreshCw className="w-3.5 h-3.5 text-[#60A5FA]" />
-          <span>Retry AST Analysis</span>
-        </button>
       </div>
     );
   }
@@ -994,44 +1045,58 @@ function ArchitectureCanvasWorkspace({
     onDrillDown: (node: GraphNodeDTO) => void handleDrillDown(node),
   };
 
+  const activeLevelMeta = LEVEL_LABELS.find((l) => l.id === level) || LEVEL_LABELS[1];
+
   return (
     <MotionConfig reducedMotion="user">
       <motion.div
         ref={containerRef}
-        initial={{ opacity: 0, y: 6 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className={`space-y-3 ${isFullscreen ? 'bg-[#080B12] p-4 overflow-y-auto h-screen' : ''}`}
+        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        className={`arch-light-theme rounded-2xl border border-sky-200/90 bg-gradient-to-b from-white via-[#F7FBFF] to-[#EFF6FF] p-3.5 sm:p-4 shadow-[0_20px_60px_-15px_rgba(37,99,235,0.18)] space-y-3.5 ${
+          isFullscreen ? 'p-4 overflow-y-auto h-screen rounded-none border-0' : ''
+        }`}
       >
         {/* TOP HEADER & WORKSPACE TOOLBAR */}
-        <header className="rounded-lg border border-[#202A3A] bg-[#0D111B]">
+        <header className="rounded-xl border border-sky-200/80 bg-white/95 backdrop-blur-md shadow-[0_6px_24px_-8px_rgba(37,99,235,0.12)]">
           {/* Row 1: Brand Title, Breadcrumbs & Level / Mode Switchers */}
-          <div className="px-4 py-3 border-b border-[#202A3A] flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 py-3.5 border-b border-sky-100 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-lg border border-[#202A3A] bg-[#101623] flex items-center justify-center shrink-0">
-                <GitFork className="w-4 h-4 text-[#60A5FA]" />
-              </div>
+              <motion.div
+                whileHover={{ scale: 1.05, rotate: 3 }}
+                transition={{ duration: 0.18 }}
+                className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/25"
+              >
+                <GitFork className="w-4.5 h-4.5" />
+              </motion.div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#64748B] truncate">
-                  <span className="text-[#94A3B8] truncate">{repositoryName}</span>
-                  <span>/</span>
-                  <span>{LEVEL_LABELS.find((l) => l.id === level)?.short || level}</span>
+                <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 truncate">
+                  <span className="text-slate-700 font-medium truncate">{repositoryName}</span>
+                  <span className="text-sky-400">/</span>
+                  <span className="text-blue-600 font-semibold">{activeLevelMeta.short}</span>
                   {codeScopeLabel && (
                     <>
-                      <span>/</span>
-                      <span className="text-[#60A5FA] truncate">{codeScopeLabel}</span>
+                      <span className="text-sky-400">/</span>
+                      <span className="text-sky-600 truncate">{codeScopeLabel}</span>
                     </>
                   )}
                 </div>
-                <h2 className="font-display text-[20px] sm:text-[24px] leading-tight font-semibold tracking-tight text-[#F1F5F9]">
-                  Architecture Intelligence
-                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-[20px] sm:text-[23px] leading-tight font-bold tracking-tight text-slate-900">
+                    Architecture Map
+                  </h2>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-blue-700 border border-sky-200">
+                    <Sparkles className="w-2.5 h-2.5 text-blue-600" />
+                    <span>Code-derived</span>
+                  </span>
+                </div>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {/* Multi-Level Switcher with Motion layoutId */}
-              <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#080B12] border border-[#202A3A]">
+              <div className="inline-flex items-center gap-0.5 p-1 rounded-xl bg-sky-50/90 border border-sky-200/80">
                 {LEVEL_LABELS.map((lvl) => {
                   const isActive = level === lvl.id && viewMode === 'graph';
                   return (
@@ -1051,15 +1116,15 @@ function ArchitectureCanvasWorkspace({
                         if (firstNode) setSelectedNodeId(firstNode.id);
                         setTimeout(() => fitView({ padding: 0.2, duration: 280 }), 70);
                       }}
-                      className={`relative px-2.5 h-7 text-[12px] font-medium rounded-md transition-colors whitespace-nowrap ${
-                        isActive ? 'text-[#F1F5F9]' : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                      className={`relative px-2.5 h-7 text-[12px] font-medium rounded-lg transition-colors whitespace-nowrap ${
+                        isActive ? 'text-white' : 'text-slate-600 hover:text-blue-700'
                       }`}
                     >
                       {isActive && (
                         <motion.span
                           layoutId="arch-level-pill"
-                          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                          className="absolute inset-0 rounded-md bg-[#151D2B] border border-[#60A5FA]/40"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-lg bg-gradient-to-r from-blue-600 to-sky-500 shadow-sm shadow-blue-500/25"
                         />
                       )}
                       <span className="relative z-10">{lvl.label}</span>
@@ -1069,7 +1134,7 @@ function ArchitectureCanvasWorkspace({
               </div>
 
               {/* View Mode Switcher */}
-              <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#080B12] border border-[#202A3A]">
+              <div className="inline-flex items-center gap-0.5 p-1 rounded-xl bg-sky-50/90 border border-sky-200/80">
                 {(
                   [
                     { id: 'graph', label: 'Graph', icon: Layers },
@@ -1092,20 +1157,20 @@ function ArchitectureCanvasWorkspace({
                         setViewMode(mode.id);
                         if (mode.id === 'flow') setLevel('file');
                       }}
-                      className={`relative inline-flex items-center gap-1.5 px-2.5 h-7 text-[12px] font-medium rounded-md transition-colors whitespace-nowrap ${
-                        active ? 'text-[#F1F5F9]' : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                      className={`relative inline-flex items-center gap-1.5 px-2.5 h-7 text-[12px] font-medium rounded-lg transition-colors whitespace-nowrap ${
+                        active ? 'text-blue-700' : 'text-slate-600 hover:text-blue-700'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="arch-view-pill"
-                          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                          className="absolute inset-0 rounded-md bg-[#151D2B] border border-[#A78BFA]/40"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-lg bg-white border border-blue-200 shadow-sm"
                         />
                       )}
                       <Icon
                         className={`w-3.5 h-3.5 relative z-10 ${
-                          active ? 'text-[#A78BFA]' : 'text-[#64748B]'
+                          active ? 'text-blue-600' : 'text-slate-400'
                         }`}
                       />
                       <span className="relative z-10">{mode.label}</span>
@@ -1116,8 +1181,60 @@ function ArchitectureCanvasWorkspace({
             </div>
           </div>
 
+          {/* Easy-to-Understand Guidance Strip */}
+          <div className="px-4 py-2 border-b border-sky-100 bg-gradient-to-r from-sky-50/80 via-blue-50/50 to-white flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${viewMode}-${level}`}
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 6 }}
+                transition={{ duration: 0.16 }}
+                className="flex items-center gap-2 text-slate-700"
+              >
+                <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white font-semibold text-[10.5px]">
+                  {viewMode === 'graph'
+                    ? activeLevelMeta.label
+                    : viewMode === 'flow'
+                      ? 'Flow Tracer'
+                      : viewMode === 'symbols'
+                        ? 'Symbol Explorer'
+                        : 'Impact & Health'}
+                </span>
+                <span className="text-slate-600">
+                  {viewMode === 'graph'
+                    ? activeLevelMeta.hint
+                    : viewMode === 'flow'
+                      ? 'Follow step-by-step request, API, and database execution paths across files.'
+                      : viewMode === 'symbols'
+                        ? 'Browse every exported and internal function, class, object, and type.'
+                        : 'Inspect blast radius, circular imports, highly coupled files, and unused imports.'}
+                </span>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="hidden md:flex items-center gap-3 text-[11px] font-mono text-slate-500">
+              <span>Click node → inspect</span>
+              <span className="text-sky-300">·</span>
+              <span>Double-click → open or explore</span>
+              <span className="text-sky-300">·</span>
+              <span>⌘K → quick jump</span>
+            </div>
+            <div className="hidden xl:flex items-center gap-2 text-[10px]">
+              {overviewStats.topKinds.slice(0, 3).map(([kind, count]) => {
+                const meta = NODE_KIND_META[kind] || NODE_KIND_META.file;
+                return (
+                  <span key={kind} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-slate-600">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: meta.hexColor }} />
+                    {count} {meta.label.toLowerCase()}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Row 2: Action & Search Toolbar (compact h-8 controls) */}
-          <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-2 bg-[#101623]/60">
+          <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-white/70 rounded-b-xl">
             <div className="flex flex-wrap items-center gap-2">
               {/* Global Search */}
               <GlobalSearch
@@ -1140,13 +1257,13 @@ function ArchitectureCanvasWorkspace({
                     setExportOpen(false);
                     setOverviewOpen(false);
                   }}
-                  className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-[12px] transition-colors whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border text-[12px] font-medium transition-all whitespace-nowrap ${
                     activeFiltersCount > 0 || filtersOpen
-                      ? 'border-[#60A5FA]/45 bg-[#151D2B] text-[#60A5FA]'
-                      : 'border-[#202A3A] bg-[#080B12] text-[#94A3B8] hover:text-[#F1F5F9]'
+                      ? 'border-blue-400 bg-blue-50 text-blue-700 shadow-sm'
+                      : 'border-sky-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-sky-50/60'
                   }`}
                 >
-                  <Filter className="w-3.5 h-3.5" />
+                  <Filter className="w-3.5 h-3.5 text-blue-600" />
                   <span>
                     Filters{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}
                   </span>
@@ -1159,14 +1276,14 @@ function ArchitectureCanvasWorkspace({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.98 }}
                       transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-80 rounded-lg border border-[#202A3A] bg-[#101623] shadow-2xl z-40 p-4 space-y-3 text-[12px]"
+                      className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-80 rounded-xl border border-sky-200 bg-white shadow-[0_18px_48px_-12px_rgba(37,99,235,0.22)] z-40 p-4 space-y-3 text-[12px]"
                     >
-                      <div className="flex items-center justify-between border-b border-[#202A3A] pb-2">
-                        <span className="font-semibold text-[#F1F5F9]">Graph Filters</span>
+                      <div className="flex items-center justify-between border-b border-sky-100 pb-2">
+                        <span className="font-semibold text-slate-900">Graph Filters</span>
                         <button
                           type="button"
                           onClick={resetFiltersAndLayout}
-                          className="text-[11px] font-mono text-[#60A5FA] hover:underline"
+                          className="text-[11px] font-mono font-medium text-blue-600 hover:underline"
                         >
                           Clear All
                         </button>
@@ -1174,13 +1291,13 @@ function ArchitectureCanvasWorkspace({
 
                       <div className="grid grid-cols-2 gap-2.5">
                         <div>
-                          <label className="block text-[11px] text-[#64748B] mb-1">
+                          <label className="block text-[11px] font-medium text-slate-500 mb-1">
                             Node Type
                           </label>
                           <select
                             value={kindFilter}
                             onChange={(e) => setKindFilter(e.target.value as 'all' | GraphNodeKind)}
-                            className="w-full h-8 rounded-md border border-[#202A3A] bg-[#080B12] px-2 text-[12px] text-[#F1F5F9] focus:outline-none focus:border-[#60A5FA]/50"
+                            className="w-full h-8 rounded-lg border border-sky-200 bg-sky-50/40 px-2 text-[12px] text-slate-800 focus:outline-none focus:border-blue-500"
                           >
                             <option value="all">All Types</option>
                             {filterOptions.kinds.map((k) => (
@@ -1192,7 +1309,7 @@ function ArchitectureCanvasWorkspace({
                         </div>
 
                         <div>
-                          <label className="block text-[11px] text-[#64748B] mb-1">
+                          <label className="block text-[11px] font-medium text-slate-500 mb-1">
                             Relationship
                           </label>
                           <select
@@ -1200,7 +1317,7 @@ function ArchitectureCanvasWorkspace({
                             onChange={(e) =>
                               setEdgeRelationFilter(e.target.value as 'all' | GraphEdgeRelation)
                             }
-                            className="w-full h-8 rounded-md border border-[#202A3A] bg-[#080B12] px-2 text-[12px] text-[#F1F5F9] focus:outline-none focus:border-[#60A5FA]/50"
+                            className="w-full h-8 rounded-lg border border-sky-200 bg-sky-50/40 px-2 text-[12px] text-slate-800 focus:outline-none focus:border-blue-500"
                           >
                             <option value="all">All Relations</option>
                             {filterOptions.relations.map((r) => (
@@ -1212,13 +1329,13 @@ function ArchitectureCanvasWorkspace({
                         </div>
 
                         <div>
-                          <label className="block text-[11px] text-[#64748B] mb-1">
+                          <label className="block text-[11px] font-medium text-slate-500 mb-1">
                             Language
                           </label>
                           <select
                             value={languageFilter}
                             onChange={(e) => setLanguageFilter(e.target.value)}
-                            className="w-full h-8 rounded-md border border-[#202A3A] bg-[#080B12] px-2 text-[12px] text-[#F1F5F9] focus:outline-none focus:border-[#60A5FA]/50"
+                            className="w-full h-8 rounded-lg border border-sky-200 bg-sky-50/40 px-2 text-[12px] text-slate-800 focus:outline-none focus:border-blue-500"
                           >
                             <option value="all">All Languages</option>
                             {filterOptions.languages.map((l) => (
@@ -1230,11 +1347,11 @@ function ArchitectureCanvasWorkspace({
                         </div>
 
                         <div>
-                          <label className="block text-[11px] text-[#64748B] mb-1">Module</label>
+                          <label className="block text-[11px] font-medium text-slate-500 mb-1">Module</label>
                           <select
                             value={moduleFilter}
                             onChange={(e) => setModuleFilter(e.target.value)}
-                            className="w-full h-8 rounded-md border border-[#202A3A] bg-[#080B12] px-2 text-[12px] text-[#F1F5F9] focus:outline-none focus:border-[#60A5FA]/50"
+                            className="w-full h-8 rounded-lg border border-sky-200 bg-sky-50/40 px-2 text-[12px] text-slate-800 focus:outline-none focus:border-blue-500"
                           >
                             <option value="all">All Modules</option>
                             {filterOptions.modules.map((m) => (
@@ -1246,11 +1363,11 @@ function ArchitectureCanvasWorkspace({
                         </div>
 
                         <div>
-                          <label className="block text-[11px] text-[#64748B] mb-1">Folder</label>
+                          <label className="block text-[11px] font-medium text-slate-500 mb-1">Folder</label>
                           <select
                             value={folderFilter}
                             onChange={(e) => setFolderFilter(e.target.value)}
-                            className="w-full h-8 rounded-md border border-[#202A3A] bg-[#080B12] px-2 text-[12px] text-[#F1F5F9] focus:outline-none focus:border-[#60A5FA]/50"
+                            className="w-full h-8 rounded-lg border border-sky-200 bg-sky-50/40 px-2 text-[12px] text-slate-800 focus:outline-none focus:border-blue-500"
                           >
                             <option value="all">All Folders</option>
                             {filterOptions.folders.map((f) => (
@@ -1262,7 +1379,7 @@ function ArchitectureCanvasWorkspace({
                         </div>
 
                         <div>
-                          <label className="block text-[11px] text-[#64748B] mb-1">
+                          <label className="block text-[11px] font-medium text-slate-500 mb-1">
                             Architecture Side
                           </label>
                           <select
@@ -1270,7 +1387,7 @@ function ArchitectureCanvasWorkspace({
                             onChange={(e) =>
                               setScopeSideFilter(e.target.value as 'all' | 'frontend' | 'backend')
                             }
-                            className="w-full h-8 rounded-md border border-[#202A3A] bg-[#080B12] px-2 text-[12px] text-[#F1F5F9] focus:outline-none focus:border-[#60A5FA]/50"
+                            className="w-full h-8 rounded-lg border border-sky-200 bg-sky-50/40 px-2 text-[12px] text-slate-800 focus:outline-none focus:border-blue-500"
                           >
                             <option value="all">Frontend &amp; Backend</option>
                             <option value="frontend">Frontend Only</option>
@@ -1280,19 +1397,19 @@ function ArchitectureCanvasWorkspace({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] text-[#64748B] mb-1">
+                        <label className="block text-[11px] font-medium text-slate-500 mb-1">
                           Internal vs External
                         </label>
-                        <div className="grid grid-cols-3 gap-0.5 p-0.5 rounded-lg bg-[#080B12] border border-[#202A3A]">
+                        <div className="grid grid-cols-3 gap-0.5 p-0.5 rounded-lg bg-sky-50 border border-sky-200">
                           {(['all', 'internal', 'external'] as const).map((opt) => (
                             <button
                               key={opt}
                               type="button"
                               onClick={() => setDepOriginFilter(opt)}
-                              className={`h-7 rounded text-[11px] capitalize transition-colors ${
+                              className={`h-7 rounded-md text-[11px] font-medium capitalize transition-colors ${
                                 depOriginFilter === opt
-                                  ? 'bg-[#151D2B] text-[#F1F5F9] border border-[#60A5FA]/35'
-                                  : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                                  ? 'bg-white text-blue-700 border border-blue-200 shadow-xs'
+                                  : 'text-slate-600 hover:text-slate-900'
                               }`}
                             >
                               {opt}
@@ -1314,7 +1431,7 @@ function ArchitectureCanvasWorkspace({
                   setManualOffsets(new Map());
                   setTimeout(() => fitView({ padding: 0.2, duration: 300 }), 80);
                 }}
-                className="h-8 rounded-lg border border-[#202A3A] bg-[#080B12] px-2.5 text-[12px] text-[#F1F5F9] focus:outline-none focus:border-[#60A5FA]/50"
+                className="h-8 rounded-lg border border-sky-200 bg-white px-2.5 text-[12px] font-medium text-slate-700 hover:border-blue-300 focus:outline-none focus:border-blue-500 transition-colors"
               >
                 {LAYOUT_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -1323,15 +1440,35 @@ function ArchitectureCanvasWorkspace({
                 ))}
               </select>
 
+              <button
+                type="button"
+                disabled={visibleGraphNodes.length === 0}
+                onClick={() => {
+                  if (guidedTourActive) {
+                    setGuidedTourActive(false);
+                    setFocusedNodeId(null);
+                  } else {
+                    setLevel('module');
+                    setViewMode('graph');
+                    setGuidedTourActive(true);
+                  }
+                }}
+                title="Walk through the key parts of this architecture map"
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-[12px] font-semibold transition-all disabled:opacity-40 ${guidedTourActive ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-gradient-to-r from-blue-600 to-indigo-500 text-white shadow-md shadow-blue-500/20 hover:shadow-lg hover:shadow-blue-500/25'}`}
+              >
+                <Sparkles className={`w-3.5 h-3.5 ${guidedTourActive ? '' : 'animate-pulse'}`} />
+                <span>{guidedTourActive ? 'Stop tour' : 'Guide me'}</span>
+              </button>
+
               {/* Hide Unrelated Toggle */}
               <button
                 type="button"
                 onClick={() => setHideUnrelated((v) => !v)}
                 title="Hide nodes not directly connected to selection"
-                className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-[12px] transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-[12px] font-medium transition-all whitespace-nowrap ${
                   hideUnrelated
-                    ? 'border-[#60A5FA]/45 bg-[#151D2B] text-[#60A5FA]'
-                    : 'border-[#202A3A] bg-[#080B12] text-[#94A3B8] hover:text-[#F1F5F9]'
+                    ? 'border-blue-500 bg-blue-600 text-white shadow-sm'
+                    : 'border-sky-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-sky-50/60'
                 }`}
               >
                 <EyeOff className="w-3.5 h-3.5" />
@@ -1345,9 +1482,9 @@ function ArchitectureCanvasWorkspace({
                 type="button"
                 onClick={() => void loadIntelligence(true)}
                 title="Re-run deterministic AST analysis"
-                className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-[#202A3A] bg-[#080B12] text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#334155] transition-colors"
+                className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-sky-200 bg-white text-slate-600 hover:text-blue-600 hover:border-blue-300 hover:bg-sky-50/60 transition-colors"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#60A5FA]' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : ''}`} />
               </button>
 
               {/* Inspector Toggle */}
@@ -1362,16 +1499,16 @@ function ArchitectureCanvasWorkspace({
                     }
                   }}
                   title="Toggle Node Inspector panel"
-                  className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-[12px] transition-colors whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-[12px] font-medium transition-colors whitespace-nowrap ${
                     inspectorOpen
-                      ? 'border-[#60A5FA]/35 bg-[#151D2B] text-[#F1F5F9]'
-                      : 'border-[#202A3A] bg-[#080B12] text-[#94A3B8] hover:text-[#F1F5F9]'
+                      ? 'border-blue-300 bg-blue-50 text-blue-700'
+                      : 'border-sky-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-sky-50/60'
                   }`}
                 >
                   {inspectorOpen ? (
-                    <PanelRightClose className="w-3.5 h-3.5 text-[#60A5FA]" />
+                    <PanelRightClose className="w-3.5 h-3.5 text-blue-600" />
                   ) : (
-                    <PanelRightOpen className="w-3.5 h-3.5" />
+                    <PanelRightOpen className="w-3.5 h-3.5 text-slate-500" />
                   )}
                   <span className="hidden xl:inline">Inspector</span>
                 </button>
@@ -1388,9 +1525,9 @@ function ArchitectureCanvasWorkspace({
                     setOverviewOpen(false);
                   }}
                   title="Export diagram or dependency report"
-                  className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-[#202A3A] bg-[#080B12] text-[12px] text-[#F1F5F9] hover:border-[#334155] disabled:opacity-60 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-sky-200 bg-white text-[12px] font-medium text-slate-700 hover:border-blue-300 hover:bg-sky-50/60 disabled:opacity-60 transition-colors whitespace-nowrap"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#94A3B8]" />
+                  <Download className="w-3.5 h-3.5 text-blue-600" />
                   <span>
                     {exportingFormat ? `Exporting ${exportingFormat.toUpperCase()}...` : 'Export'}
                   </span>
@@ -1403,43 +1540,43 @@ function ArchitectureCanvasWorkspace({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.98 }}
                       transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute right-0 mt-1.5 w-56 rounded-lg border border-[#202A3A] bg-[#101623] shadow-2xl z-40 p-1.5 text-[12px] space-y-0.5"
+                      className="absolute right-0 mt-1.5 w-56 rounded-xl border border-sky-200 bg-white shadow-[0_18px_48px_-12px_rgba(37,99,235,0.22)] z-40 p-1.5 text-[12px] space-y-0.5"
                     >
                       <button
                         type="button"
                         onClick={() => void handleExportVisualization('png')}
-                        className="w-full text-left px-3 py-2 rounded-md text-[#F1F5F9] hover:bg-[#151D2B] flex items-center justify-between transition-colors"
+                        className="w-full text-left px-3 py-2 rounded-lg text-slate-800 hover:bg-sky-50 hover:text-blue-700 flex items-center justify-between transition-colors"
                       >
                         <span>Export PNG Image</span>
-                        <span className="font-mono text-[10px] text-[#64748B]">2x</span>
+                        <span className="font-mono text-[10px] text-slate-400">2x</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleExportVisualization('svg')}
-                        className="w-full text-left px-3 py-2 rounded-md text-[#F1F5F9] hover:bg-[#151D2B] flex items-center justify-between transition-colors"
+                        className="w-full text-left px-3 py-2 rounded-lg text-slate-800 hover:bg-sky-50 hover:text-blue-700 flex items-center justify-between transition-colors"
                       >
                         <span>Export SVG Vector</span>
-                        <span className="font-mono text-[10px] text-[#64748B]">vector</span>
+                        <span className="font-mono text-[10px] text-slate-400">vector</span>
                       </button>
                       <button
                         type="button"
                         onClick={handleExportJson}
-                        className="w-full text-left px-3 py-2 rounded-md text-[#F1F5F9] hover:bg-[#151D2B] transition-colors"
+                        className="w-full text-left px-3 py-2 rounded-lg text-slate-800 hover:bg-sky-50 hover:text-blue-700 transition-colors"
                       >
                         Export Graph JSON
                       </button>
                       <button
                         type="button"
                         onClick={handleExportDependencyReport}
-                        className="w-full text-left px-3 py-2 rounded-md text-[#F1F5F9] hover:bg-[#151D2B] transition-colors"
+                        className="w-full text-left px-3 py-2 rounded-lg text-slate-800 hover:bg-sky-50 hover:text-blue-700 transition-colors"
                       >
                         Dependency Report (.md)
                       </button>
-                      <div className="border-t border-[#202A3A] my-1" />
+                      <div className="border-t border-sky-100 my-1" />
                       <button
                         type="button"
                         onClick={() => void handleCopyShareLink()}
-                        className="w-full text-left px-3 py-2 rounded-md text-[#60A5FA] hover:bg-[#151D2B] flex items-center gap-1.5 transition-colors"
+                        className="w-full text-left px-3 py-2 rounded-lg text-blue-600 font-medium hover:bg-blue-50 flex items-center gap-1.5 transition-colors"
                       >
                         <Share2 className="w-3.5 h-3.5" />
                         <span>Copy Shareable View URL</span>
@@ -1454,7 +1591,7 @@ function ArchitectureCanvasWorkspace({
                 type="button"
                 onClick={() => void handleToggleFullscreen()}
                 title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen workspace'}
-                className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-[#202A3A] bg-[#080B12] text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#334155] transition-colors"
+                className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-sky-200 bg-white text-slate-600 hover:text-blue-600 hover:border-blue-300 hover:bg-sky-50/60 transition-colors"
               >
                 {isFullscreen ? (
                   <Minimize2 className="w-3.5 h-3.5" />
@@ -1468,13 +1605,13 @@ function ArchitectureCanvasWorkspace({
 
         {/* Scope Banner for Level 4 Drill-Down or Truncation */}
         {(codeScopeLabel || (level === 'code' && currentLevelData.truncated)) && (
-          <div className="rounded-lg border border-[#60A5FA]/30 bg-[#101623] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]">
-            <span className="text-[#94A3B8]">
+          <div className="rounded-xl border border-blue-200 bg-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] shadow-xs">
+            <span className="text-slate-600">
               {codeScopeLabel ? (
                 <>
                   Scoped L4 Code Architecture to{' '}
-                  <span className="font-mono text-[#F1F5F9]">{codeScopeLabel}</span> (
-                  <span className="font-mono text-[#60A5FA]">{visibleGraphNodes.length}</span>{' '}
+                  <span className="font-mono font-semibold text-slate-900">{codeScopeLabel}</span> (
+                  <span className="font-mono font-semibold text-blue-600">{visibleGraphNodes.length}</span>{' '}
                   symbols).
                 </>
               ) : (
@@ -1488,7 +1625,7 @@ function ArchitectureCanvasWorkspace({
                   setScopedCodeGraph(null);
                   setCodeScopeLabel(null);
                 }}
-                className="text-[12px] font-mono text-[#60A5FA] hover:underline"
+                className="text-[12px] font-mono font-medium text-blue-600 hover:underline"
               >
                 Show Repo Top Symbols
               </button>
@@ -1557,19 +1694,33 @@ function ArchitectureCanvasWorkspace({
                 ref={flowWrapperRef}
                 className={`${
                   inspectorOpen ? 'lg:col-span-8' : 'lg:col-span-12'
-                } rounded-lg border border-[#202A3A] bg-[#080B12] overflow-hidden relative transition-all duration-200 ${
+                } rounded-xl border border-sky-200/90 bg-gradient-to-br from-[#FFFFFF] via-[#F4F9FF] to-[#E6F2FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_30px_-10px_rgba(37,99,235,0.12)] overflow-hidden relative transition-all duration-200 ${
                   isFullscreen ? 'h-[74vh]' : 'h-[640px]'
                 }`}
               >
+                {/* Ambient floating sky-blue canvas auras */}
+                <motion.div
+                  aria-hidden="true"
+                  animate={{ x: [0, 24, 0], y: [0, -14, 0] }}
+                  transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-200/35 blur-3xl"
+                />
+                <motion.div
+                  aria-hidden="true"
+                  animate={{ x: [0, -20, 0], y: [0, 18, 0] }}
+                  transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-blue-200/30 blur-3xl"
+                />
+
                 {visibleGraphNodes.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center p-8 text-center">
-                    <div className="w-11 h-11 rounded-lg border border-[#202A3A] bg-[#101623] flex items-center justify-center mb-3">
-                      <Layers className="w-5 h-5 text-[#64748B]" />
+                  <div className="h-full flex flex-col items-center justify-center p-8 text-center relative z-10">
+                    <div className="w-12 h-12 rounded-xl border border-sky-200 bg-white shadow-sm flex items-center justify-center mb-3">
+                      <Layers className="w-5 h-5 text-blue-600" />
                     </div>
-                    <p className="text-[14px] font-semibold text-[#F1F5F9]">
+                    <p className="text-[15px] font-semibold text-slate-900">
                       No architecture nodes match the current view
                     </p>
-                    <p className="mt-1 text-[12px] text-[#94A3B8] max-w-sm">
+                    <p className="mt-1 text-[12px] text-slate-600 max-w-sm">
                       {activeFiltersCount > 0
                         ? 'Try clearing active node, language, or isolation filters to reveal the full topology.'
                         : 'No static symbols or modules were extracted at this level.'}
@@ -1579,9 +1730,9 @@ function ArchitectureCanvasWorkspace({
                       onClick={
                         activeFiltersCount > 0 ? resetFiltersAndLayout : () => void loadIntelligence(true)
                       }
-                      className="mt-4 inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg border border-[#60A5FA]/40 bg-[#60A5FA]/15 hover:bg-[#60A5FA]/25 text-[12px] font-medium text-[#F1F5F9] transition-colors"
+                      className="mt-4 inline-flex items-center gap-1.5 h-8 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-[12px] font-medium text-white shadow-sm shadow-blue-500/20 transition-all"
                     >
-                      <RotateCcw className="w-3.5 h-3.5 text-[#60A5FA]" />
+                      <RotateCcw className="w-3.5 h-3.5" />
                       <span>{activeFiltersCount > 0 ? 'Reset Filters' : 'Re-run AST Analysis'}</span>
                     </button>
                   </div>
@@ -1658,18 +1809,19 @@ function ArchitectureCanvasWorkspace({
                       {showGrid && (
                         <Background
                           variant={BackgroundVariant.Dots}
-                          color="#202A3A"
+                          color={theme === 'dark' ? '#383838' : '#93C5FD'}
                           gap={24}
-                          size={1.2}
+                          size={1.4}
                         />
                       )}
                       {showMinimap && (
                         <MiniMap
                           nodeColor={(n) => {
+                            if (theme === 'dark') return '#BDBDBD';
                             const kind = (n.data as ArchNodeRenderData)?.kind;
-                            return (kind && NODE_KIND_META[kind]?.hexColor) || '#60A5FA';
+                            return (kind && NODE_KIND_META[kind]?.hexColor) || '#2563EB';
                           }}
-                          maskColor="rgba(8, 11, 18, 0.78)"
+                          maskColor={theme === 'dark' ? 'rgba(0, 0, 0, 0.72)' : 'rgba(239, 246, 255, 0.72)'}
                         />
                       )}
                     </ReactFlow>
@@ -1682,9 +1834,9 @@ function ArchitectureCanvasWorkspace({
                       <button
                         type="button"
                         onClick={() => setMobileInspectorOpen(true)}
-                        className="lg:hidden absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#202A3A] bg-[#101623] text-[12px] text-[#F1F5F9] shadow-lg"
+                        className="lg:hidden absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-sky-200 bg-white/95 backdrop-blur-md text-[12px] font-medium text-slate-900 shadow-lg"
                       >
-                        <Info className="w-3.5 h-3.5 text-[#60A5FA]" />
+                        <Info className="w-3.5 h-3.5 text-blue-600" />
                         <span className="max-w-[140px] truncate">{selectedNode.name}</span>
                       </button>
                     )}
@@ -1697,16 +1849,16 @@ function ArchitectureCanvasWorkspace({
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, y: 6, scale: 0.98 }}
                           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                          className="absolute bottom-14 left-3 z-30 w-72 rounded-lg border border-[#202A3A] bg-[#101623] p-3.5 shadow-2xl space-y-3 text-[11px]"
+                          className="absolute bottom-14 left-3 z-30 w-72 rounded-xl border border-sky-200 bg-white/95 backdrop-blur-md p-3.5 shadow-[0_18px_48px_-12px_rgba(37,99,235,0.22)] space-y-3 text-[11px]"
                         >
-                          <div className="flex items-center justify-between border-b border-[#202A3A] pb-2">
-                            <span className="font-semibold text-[#F1F5F9]">Graph Overview</span>
-                            <span className="font-mono text-[#64748B]">
+                          <div className="flex items-center justify-between border-b border-sky-100 pb-2">
+                            <span className="font-semibold text-slate-900">Graph Legend &amp; Overview</span>
+                            <span className="font-mono text-blue-600 font-medium">
                               {visibleGraphNodes.length}n · {visibleGraphEdges.length}e
                             </span>
                           </div>
                           <div>
-                            <div className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] mb-1.5">
+                            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">
                               Top Node Categories
                             </div>
                             <div className="grid grid-cols-2 gap-1.5">
@@ -1715,16 +1867,16 @@ function ArchitectureCanvasWorkspace({
                                 return (
                                   <div
                                     key={kind}
-                                    className="flex items-center justify-between px-2 py-1 rounded bg-[#0D111B] border border-[#202A3A]"
+                                    className="flex items-center justify-between px-2 py-1 rounded-md bg-sky-50/70 border border-sky-100"
                                   >
-                                    <span className="flex items-center gap-1.5 truncate text-[#CBD5E1]">
+                                    <span className="flex items-center gap-1.5 truncate text-slate-700 font-medium">
                                       <span
                                         className="w-2 h-2 rounded-full shrink-0"
                                         style={{ backgroundColor: meta.hexColor }}
                                       />
                                       <span className="truncate">{meta.label}</span>
                                     </span>
-                                    <span className="font-mono text-[#64748B] tabular-nums">
+                                    <span className="font-mono text-slate-500 tabular-nums">
                                       {count}
                                     </span>
                                   </div>
@@ -1734,7 +1886,7 @@ function ArchitectureCanvasWorkspace({
                           </div>
                           {overviewStats.topRelations.length > 0 && (
                             <div>
-                              <div className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] mb-1.5">
+                              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">
                                 Relationships
                               </div>
                               <div className="space-y-1">
@@ -1745,14 +1897,14 @@ function ArchitectureCanvasWorkspace({
                                       key={rel}
                                       className="flex items-center justify-between font-mono text-[10px]"
                                     >
-                                      <span className="flex items-center gap-2 text-[#94A3B8]">
+                                      <span className="flex items-center gap-2 text-slate-700">
                                         <span
-                                          className="w-3 h-0.5 inline-block"
+                                          className="w-3 h-0.5 inline-block rounded-full"
                                           style={{ backgroundColor: rMeta.color }}
                                         />
                                         <span>{rel}</span>
                                       </span>
-                                      <span className="text-[#64748B] tabular-nums">{count}</span>
+                                      <span className="text-slate-500 tabular-nums">{count}</span>
                                     </div>
                                   );
                                 })}
@@ -1764,12 +1916,12 @@ function ArchitectureCanvasWorkspace({
                     </AnimatePresence>
 
                     {/* Floating Bottom-Left Navigation Dock */}
-                    <div className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-0.5 p-1 rounded-lg border border-[#202A3A] bg-[#101623]/95 shadow-lg">
+                    <div className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-0.5 p-1 rounded-xl border border-sky-200 bg-white/95 backdrop-blur-md shadow-[0_8px_24px_-6px_rgba(37,99,235,0.18)]">
                       <button
                         type="button"
                         onClick={() => zoomIn({ duration: 180 })}
                         title="Zoom in"
-                        className="w-7 h-7 rounded-md flex items-center justify-center text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#151D2B] transition-colors"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-blue-700 hover:bg-sky-50 transition-colors"
                       >
                         <ZoomIn className="w-3.5 h-3.5" />
                       </button>
@@ -1777,7 +1929,7 @@ function ArchitectureCanvasWorkspace({
                         type="button"
                         onClick={() => zoomOut({ duration: 180 })}
                         title="Zoom out"
-                        className="w-7 h-7 rounded-md flex items-center justify-center text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#151D2B] transition-colors"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-blue-700 hover:bg-sky-50 transition-colors"
                       >
                         <ZoomOut className="w-3.5 h-3.5" />
                       </button>
@@ -1785,7 +1937,7 @@ function ArchitectureCanvasWorkspace({
                         type="button"
                         onClick={() => fitView({ padding: 0.2, duration: 280 })}
                         title="Fit graph to view"
-                        className="w-7 h-7 rounded-md flex items-center justify-center text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#151D2B] transition-colors"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-blue-700 hover:bg-sky-50 transition-colors"
                       >
                         <Scan className="w-3.5 h-3.5" />
                       </button>
@@ -1793,21 +1945,21 @@ function ArchitectureCanvasWorkspace({
                         type="button"
                         onClick={resetFiltersAndLayout}
                         title="Reset layout and filters"
-                        className="w-7 h-7 rounded-md flex items-center justify-center text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#151D2B] transition-colors"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-blue-700 hover:bg-sky-50 transition-colors"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
 
-                      <div className="w-px h-4 bg-[#202A3A] mx-0.5" />
+                      <div className="w-px h-4 bg-sky-200 mx-0.5" />
 
                       <button
                         type="button"
                         onClick={() => setShowGrid((v) => !v)}
                         title={showGrid ? 'Hide dot grid' : 'Show dot grid'}
-                        className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
                           showGrid
-                            ? 'text-[#60A5FA] bg-[#151D2B]'
-                            : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#151D2B]'
+                            ? 'text-blue-700 bg-blue-50'
+                            : 'text-slate-500 hover:text-blue-700 hover:bg-sky-50'
                         }`}
                       >
                         <Grid3X3 className="w-3.5 h-3.5" />
@@ -1816,10 +1968,10 @@ function ArchitectureCanvasWorkspace({
                         type="button"
                         onClick={() => setShowMinimap((v) => !v)}
                         title={showMinimap ? 'Hide minimap' : 'Show minimap'}
-                        className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
                           showMinimap
-                            ? 'text-[#60A5FA] bg-[#151D2B]'
-                            : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#151D2B]'
+                            ? 'text-blue-700 bg-blue-50'
+                            : 'text-slate-500 hover:text-blue-700 hover:bg-sky-50'
                         }`}
                       >
                         <MapIcon className="w-3.5 h-3.5" />
@@ -1828,10 +1980,10 @@ function ArchitectureCanvasWorkspace({
                         type="button"
                         onClick={() => setOverviewOpen((v) => !v)}
                         title="Graph legend & overview"
-                        className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
                           overviewOpen
-                            ? 'text-[#60A5FA] bg-[#151D2B]'
-                            : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#151D2B]'
+                            ? 'text-blue-700 bg-blue-50'
+                            : 'text-slate-500 hover:text-blue-700 hover:bg-sky-50'
                         }`}
                       >
                         <Info className="w-3.5 h-3.5" />
@@ -1862,14 +2014,14 @@ function ArchitectureCanvasWorkspace({
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.18 }}
                       onClick={() => setMobileInspectorOpen(false)}
-                      className="fixed inset-0 bg-[#080B12]/80"
+                      className="fixed inset-0 bg-slate-900/35 backdrop-blur-xs"
                     />
                     <motion.div
                       initial={{ x: '100%' }}
                       animate={{ x: 0 }}
                       exit={{ x: '100%' }}
                       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                      className="relative z-10 w-full max-w-md h-full p-3 bg-[#080B12]"
+                      className="relative z-10 w-full max-w-md h-full p-3 bg-[#EFF6FF]"
                     >
                       <NodeInspectorSidebar
                         {...inspectorProps}
@@ -1884,8 +2036,8 @@ function ArchitectureCanvasWorkspace({
         )}
 
         {/* BOTTOM BREADCRUMB & TELEMETRY BAR */}
-        <div className="rounded-lg border border-[#202A3A] bg-[#0D111B] px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-[12px]">
-          <div className="flex flex-wrap items-center gap-1.5 text-[#94A3B8]">
+        <div className="rounded-xl border border-sky-200/80 bg-white/95 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[12px] shadow-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-slate-600">
             {breadcrumbs.map((b, idx) => (
               <span key={`${b.level}-${idx}`} className="inline-flex items-center gap-1.5">
                 <button
@@ -1898,59 +2050,53 @@ function ArchitectureCanvasWorkspace({
                       setCodeScopeLabel(null);
                     }
                   }}
-                  className={`hover:text-[#F1F5F9] transition-colors ${
-                    level === b.level ? 'text-[#F1F5F9] font-medium' : ''
+                  className={`hover:text-blue-700 transition-colors ${
+                    level === b.level ? 'text-slate-900 font-semibold' : ''
                   }`}
                 >
                   {b.label}
                 </button>
                 {idx < breadcrumbs.length - 1 && (
-                  <ChevronRight className="w-3 h-3 text-[#64748B]" />
+                  <ChevronRight className="w-3 h-3 text-sky-400" />
                 )}
               </span>
             ))}
             {selectedNode && (
               <>
-                <ChevronRight className="w-3 h-3 text-[#64748B]" />
-                <span className="font-mono text-[#60A5FA] truncate max-w-[240px]">
+                <ChevronRight className="w-3 h-3 text-sky-400" />
+                <span className="font-mono font-medium text-blue-600 truncate max-w-[240px]">
                   {selectedNode.name}
                 </span>
               </>
             )}
             {multiSelectedIds.length > 1 && (
-              <span className="ml-2 font-mono text-[#A78BFA]">
+              <span className="ml-2 font-mono text-indigo-600 font-medium">
                 ({multiSelectedIds.length} selected)
               </span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-[#94A3B8] tabular-nums">
-            <span>{visibleGraphNodes.length} nodes</span>
-            <span className="text-[#202A3A]" aria-hidden="true">
-              ·
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-600 tabular-nums">
+            <span className="px-2 py-0.5 rounded-md bg-sky-50 border border-sky-100 text-blue-700 font-medium">
+              {visibleGraphNodes.length} nodes
             </span>
-            <span>{computedFlow.flowEdges.length} edges</span>
-            <span className="text-[#202A3A]" aria-hidden="true">
-              ·
+            <span className="px-2 py-0.5 rounded-md bg-sky-50 border border-sky-100 text-sky-700 font-medium">
+              {computedFlow.flowEdges.length} edges
             </span>
-            <span>
+            <span className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/80">
               {intelligence.complexityMetrics.functionCount +
                 intelligence.complexityMetrics.methodCount}{' '}
               fn
             </span>
-            <span className="text-[#202A3A]" aria-hidden="true">
-              ·
-            </span>
-            <span>{intelligence.complexityMetrics.classCount} classes</span>
-            <span className="text-[#202A3A]" aria-hidden="true">
-              ·
+            <span className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/80">
+              {intelligence.complexityMetrics.classCount} classes
             </span>
             <span
-              className={
+              className={`px-2 py-0.5 rounded-md border font-medium ${
                 intelligence.complexityMetrics.circularDependencyCount > 0
-                  ? 'text-[#FB7185]'
-                  : 'text-[#34D399]'
-              }
+                  ? 'bg-rose-50 border-rose-200 text-rose-700'
+                  : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+              }`}
             >
               {intelligence.complexityMetrics.circularDependencyCount} cycles
             </span>

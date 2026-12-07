@@ -104,6 +104,13 @@ export async function importGitHubRepository(
 
     const { owner, repo } = parseGitHubRepoInput(repoInput);
     const user = await db.findUserById(req.user!.id);
+    const duplicate = (await db.listRepositoriesByUser(req.user!.id)).find(
+      (item) => item.fullName.toLowerCase() === `${owner}/${repo}`.toLowerCase()
+    );
+    if (duplicate) {
+      res.status(200).json({ repository: duplicate });
+      return;
+    }
 
     const fetched = await fetchGitHubRepositoryFiles({
       owner,

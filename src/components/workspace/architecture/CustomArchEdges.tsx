@@ -37,17 +37,19 @@ export const ArchRelationEdge = memo(function ArchRelationEdge({
 
   const isHighlighted = Boolean(selected || data?.isHighlighted || data?.isFlowEdge || hovered);
   const strokeColor = selected
-    ? '#FBBF24'
+    ? '#D97706'
     : data?.isFlowEdge
-      ? '#22D3EE'
+      ? '#0284C7'
       : data?.isHighlighted || hovered
-        ? '#60A5FA'
-        : data?.color || '#475569';
+        ? '#2563EB'
+        : data?.color || '#64748B';
 
-  const strokeOpacity = data?.isDimmed && !isHighlighted ? 0.16 : isHighlighted ? 0.96 : 0.72;
-  const strokeWidth = selected ? 2.2 : isHighlighted ? 1.85 : 1.25;
+  const strokeOpacity = data?.isDimmed && !isHighlighted ? 0.34 : isHighlighted ? 0.98 : 0.72;
+  const strokeWidth = selected ? 2.5 : isHighlighted ? 2.1 : 1.35;
   const displayLabel = data?.label || data?.relation || '';
-  const showLabel = Boolean(displayLabel && (selected || data?.isHighlighted || data?.isFlowEdge || hovered));
+  const showLabel = Boolean(
+    displayLabel && (selected || data?.isHighlighted || data?.isFlowEdge || hovered)
+  );
 
   return (
     <g
@@ -56,7 +58,19 @@ export const ArchRelationEdge = memo(function ArchRelationEdge({
       onMouseLeave={() => setHovered(false)}
     >
       {/* Invisible wide hit-area path for easy hover & click selection */}
-      <path d={edgePath} fill="none" stroke="transparent" strokeWidth={14} className="cursor-pointer" />
+      <path d={edgePath} fill="none" stroke="transparent" strokeWidth={16} className="cursor-pointer" />
+
+      {/* Soft blue under-glow for active/selected/flow edges */}
+      {isHighlighted && (
+        <path
+          d={edgePath}
+          fill="none"
+          stroke={selected ? '#F59E0B' : '#3B82F6'}
+          strokeWidth={strokeWidth + 4}
+          strokeOpacity={0.14}
+          strokeLinecap="round"
+        />
+      )}
 
       <BaseEdge
         id={id}
@@ -71,11 +85,32 @@ export const ArchRelationEdge = memo(function ArchRelationEdge({
         }}
       />
 
-      {/* Directional flowing particle only on active/selected/flow edges to keep GPU idle otherwise */}
-      {(selected || data?.isFlowEdge || data?.isHighlighted) && (
-        <circle r={selected ? 2.8 : 2.2} fill={selected ? '#FBBF24' : '#60A5FA'} opacity={0.9}>
-          <animateMotion dur={data?.isFlowEdge ? '1.6s' : '2.2s'} repeatCount="indefinite" path={edgePath} />
-        </circle>
+      {/* Directional glowing pulse particle on active/selected/flow edges */}
+      {(selected || data?.isFlowEdge || data?.isHighlighted || hovered) && (
+        <g>
+          <circle
+            r={selected ? 5 : 4.2}
+            fill={selected ? '#F59E0B' : '#3B82F6'}
+            opacity={0.22}
+          >
+            <animateMotion
+              dur={data?.isFlowEdge ? '1.5s' : '2.1s'}
+              repeatCount="indefinite"
+              path={edgePath}
+            />
+          </circle>
+          <circle
+            r={selected ? 3 : 2.5}
+            fill={selected ? '#D97706' : data?.isFlowEdge ? '#0EA5E9' : '#2563EB'}
+            opacity={0.95}
+          >
+            <animateMotion
+              dur={data?.isFlowEdge ? '1.5s' : '2.1s'}
+              repeatCount="indefinite"
+              path={edgePath}
+            />
+          </circle>
+        </g>
       )}
 
       {showLabel && (
@@ -84,12 +119,12 @@ export const ArchRelationEdge = memo(function ArchRelationEdge({
             style={{
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
             }}
-            className={`pointer-events-none nodrag nopan px-2 py-0.5 rounded border text-[10px] font-mono leading-tight transition-opacity duration-150 ${
+            className={`pointer-events-none nodrag nopan px-2.5 py-0.5 rounded-full border text-[10px] font-mono font-medium leading-tight shadow-sm backdrop-blur-sm transition-opacity duration-150 ${
               selected
-                ? 'bg-[#151D2B] border-[#FBBF24]/50 text-[#FBBF24]'
+                ? 'bg-amber-50/95 border-amber-300 text-amber-800'
                 : data?.isFlowEdge
-                  ? 'bg-[#151D2B] border-[#22D3EE]/45 text-[#22D3EE]'
-                  : 'bg-[#0D111B]/95 border-[#202A3A] text-[#CBD5E1]'
+                  ? 'bg-sky-50/95 border-sky-300 text-sky-800'
+                  : 'bg-white/95 border-blue-200 text-blue-800'
             }`}
           >
             {displayLabel}

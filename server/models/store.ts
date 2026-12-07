@@ -22,8 +22,12 @@ export interface StoredUser {
   githubAccessToken?: string;
   githubUsername?: string;
   githubAvatarUrl?: string;
+  passwordResetToken?: string;
+  passwordResetExpiry?: string; // ISO date string
   createdAt: string;
 }
+
+interface OAuthTicket { id: string; userId: string; expiresAt: number; }
 
 export interface StoredFileChunk {
   chunkIndex: number;
@@ -55,6 +59,7 @@ interface LocalDatabase {
   messages: MessageDTO[];
   documentations: DocumentationDTO[];
   bugReports: BugFindingDTO[];
+  oauthTickets?: OAuthTicket[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -87,6 +92,7 @@ function loadLocalStore(): LocalDatabase {
     messages: [],
     documentations: [],
     bugReports: [],
+    oauthTickets: [],
   };
   persistLocalStoreSync();
   return localCache;
@@ -157,6 +163,29 @@ export const db = {
     return store.users.find((u) => u.email.toLowerCase() === normalized) || null;
   },
 
+  async findUserByGithubUsername(username: string): Promise<StoredUser | null> {
+    const lower = username.toLowerCase();
+    if (useMongo) {
+      const doc = await MongooseModels.User.findOne({
+        githubUsername: { $regex: new RegExp(`^${lower}$`, 'i') },
+      }).lean();
+      return doc ? mapDoc<StoredUser>(doc) : null;
+    }
+    const store = loadLocalStore();
+    return (
+      store.users.find((u) => (u.githubUsername || '').toLowerCase() === lower) || null
+    );
+  },
+
+  async findUserByResetToken(token: string): Promise<StoredUser | null> {
+    if (useMongo) {
+      const doc = await MongooseModels.User.findOne({ passwordResetToken: token }).lean();
+      return doc ? mapDoc<StoredUser>(doc) : null;
+    }
+    const store = loadLocalStore();
+    return store.users.find((u) => u.passwordResetToken === token) || null;
+  },
+
   async findUserById(id: string): Promise<StoredUser | null> {
     if (useMongo) {
       const doc = await MongooseModels.User.findById(id).lean();
@@ -194,6 +223,33 @@ export const db = {
     store.users[idx] = { ...store.users[idx], ...patch };
     await schedulePersist();
     return store.users[idx];
+  },
+
+  async createOAuthTicket(userId: string, expiresAt: number): Promise<string> {
+    const id = crypto.randomBytes(32).toString('hex');
+    if (useMongo) {
+      await MongooseModels.OAuthTicket.create({ _id: id, userId, expiresAt: new Date(expiresAt) });
+    } else {
+      const store = loadLocalStore();
+      store.oauthTickets = (store.oauthTickets || []).filter((ticket) => ticket.expiresAt > Date.now());
+      store.oauthTickets.push({ id, userId, expiresAt });
+      await schedulePersist();
+    }
+    return id;
+  },
+
+  async consumeOAuthTicket(id: string): Promise<string | null> {
+    if (useMongo) {
+      const ticket = await MongooseModels.OAuthTicket.findOneAndDelete({ _id: id, expiresAt: { $gt: new Date() } }).lean() as { userId?: string } | null;
+      return ticket?.userId || null;
+    }
+    const store = loadLocalStore();
+    const tickets = store.oauthTickets || [];
+    const index = tickets.findIndex((ticket) => ticket.id === id && ticket.expiresAt > Date.now());
+    if (index < 0) return null;
+    const [ticket] = tickets.splice(index, 1);
+    await schedulePersist();
+    return ticket.userId;
   },
 
   // Repositories

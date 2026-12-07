@@ -198,7 +198,7 @@ export function CodeExplorerTab({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 rounded-xl border border-white/[0.08] bg-[#111827] overflow-hidden min-h-[650px]">
       {/* Left Explorer / Code Search Pane */}
-      <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#0B0F19]/60 flex flex-col max-h-[680px]">
+      <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#F5F9FF] flex flex-col max-h-[680px]">
         <div className="p-3 border-b border-white/[0.08] space-y-2.5">
           <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#111827] border border-white/[0.06]">
             <button
@@ -378,7 +378,7 @@ export function CodeExplorerTab({
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto bg-[#070A12] flex flex-col">
+          <div className="code-editor flex-1 overflow-auto bg-[#070A12] flex flex-col">
           {explanation && (
             <div className="m-4 rounded-xl border border-blue-500/30 bg-[#111827] p-5">
               <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/[0.08]">

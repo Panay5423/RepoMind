@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { aiLimiter, apiLimiter, authLimiter, requireAuth } from '../middleware/auth.ts';
 import { zipUploadMiddleware } from '../middleware/upload.ts';
-import { demoLogin, getMe, login, register } from '../controllers/authController.ts';
+import { demoLogin, forgotPassword, getMe, getGitHubLoginUrl, exchangeGitHubLoginTicket, handleGitHubLoginCallback, login, register, resetPassword } from '../controllers/authController.ts';
 import {
   disconnectGitHub,
   getGitHubAuthUrl,
@@ -44,6 +44,8 @@ export const oauthCallbackRouter = Router();
 
 // GitHub OAuth Callback (supports optional trailing slash)
 oauthCallbackRouter.get(['/auth/github/callback', '/auth/github/callback/'], handleGitHubCallback);
+// GitHub-as-login OAuth callback
+oauthCallbackRouter.get(['/auth/github/login/callback', '/auth/github/login/callback/'], handleGitHubLoginCallback);
 
 // Health check
 apiRouter.get('/health', (_req, res) => {
@@ -55,6 +57,10 @@ apiRouter.post('/auth/register', authLimiter, register);
 apiRouter.post('/auth/login', authLimiter, login);
 apiRouter.post('/auth/demo', authLimiter, demoLogin);
 apiRouter.get('/auth/me', apiLimiter, requireAuth, getMe);
+apiRouter.get('/auth/github-login-url', authLimiter, getGitHubLoginUrl);
+apiRouter.post('/auth/github-login-exchange', authLimiter, exchangeGitHubLoginTicket);
+apiRouter.post('/auth/forgot-password', authLimiter, forgotPassword);
+apiRouter.post('/auth/reset-password', authLimiter, resetPassword);
 
 // GitHub Integration
 apiRouter.get('/github/status', apiLimiter, requireAuth, getGitHubStatus);

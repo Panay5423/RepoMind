@@ -66,13 +66,17 @@ export function DashboardPage() {
       }
     >
       <div className="space-y-8">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-white">
-            Welcome back, {user?.name}
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Repository indexing summary, detected languages, and recent engineering conversations.
-          </p>
+        <div className="relative overflow-hidden rounded-2xl border border-[#DCEAF7] bg-gradient-to-br from-white via-white to-[#EAF4FF] px-7 py-8 shadow-sm">
+          <div className="absolute -right-8 -top-16 h-56 w-56 rounded-full border-[28px] border-[#DCEAF7]/60" />
+          <div className="relative max-w-2xl">
+            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[.18em] text-[#187CC8]">Your engineering overview</p>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-[#172B45] sm:text-4xl">
+              Welcome back, {user?.name?.split(' ')[0]}
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[#536B84]">
+              Your repositories, architecture, and AI insights—together in one workspace.
+            </p>
+          </div>
         </div>
 
         {/* Quick Actions */}
@@ -80,7 +84,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => void connectGitHub()}
-            className="flex items-center justify-between p-4 rounded-xl border border-white/[0.08] bg-[#111827] hover:border-violet-500/40 text-left transition-colors"
+            className="repo-card flex items-center justify-between p-4 rounded-xl border border-white/[0.08] bg-[#111827] hover:border-violet-500/40 text-left transition-colors"
           >
             <div>
               <p className="text-sm font-semibold text-white">
@@ -98,7 +102,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => navigate('/repositories?import=zip')}
-            className="flex items-center justify-between p-4 rounded-xl border border-white/[0.08] bg-[#111827] hover:border-blue-500/40 text-left transition-colors"
+            className="repo-card flex items-center justify-between p-4 rounded-xl border border-white/[0.08] bg-[#111827] hover:border-blue-500/40 text-left transition-colors"
           >
             <div>
               <p className="text-sm font-semibold text-white">Upload Repository ZIP</p>
@@ -112,7 +116,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => navigate('/repositories?import=url')}
-            className="flex items-center justify-between p-4 rounded-xl border border-white/[0.08] bg-[#111827] hover:border-emerald-500/40 text-left transition-colors"
+            className="repo-card flex items-center justify-between p-4 rounded-xl border border-white/[0.08] bg-[#111827] hover:border-emerald-500/40 text-left transition-colors"
           >
             <div>
               <p className="text-sm font-semibold text-white">Analyze Codebase URL</p>

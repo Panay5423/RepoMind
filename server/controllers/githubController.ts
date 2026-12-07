@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 import { env } from '../config/env.ts';
 import { db } from '../models/store.ts';
 import type { AuthenticatedRequest } from '../middleware/auth.ts';
@@ -28,7 +29,7 @@ export async function getGitHubAuthUrl(req: AuthenticatedRequest, res: Response)
     });
     return;
   }
-  const state = jwt.sign({ uid: req.user!.id, purpose: 'github_oauth' }, env.jwtSecret, {
+  const state = jwt.sign({ uid: req.user!.id, purpose: 'github_oauth', nonce: crypto.randomBytes(32).toString('hex') }, env.jwtSecret, {
     expiresIn: '10m',
   });
   const url = buildGitHubOAuthUrl(state);
@@ -36,6 +37,19 @@ export async function getGitHubAuthUrl(req: AuthenticatedRequest, res: Response)
 }
 
 export async function handleGitHubCallback(req: Request, res: Response): Promise<void> {
+  // One registered callback serves both integration and GitHub sign-in.
+  // The signed state purpose selects which action to complete.
+  try {
+    const state = String(req.query.state || '');
+    const payload = jwt.verify(state, env.jwtSecret, { maxAge: '10m' }) as { purpose?: string };
+    if (payload.purpose === 'github_login') {
+      const { handleGitHubLoginCallback } = await import('./authController.ts');
+      await handleGitHubLoginCallback(req, res);
+      return;
+    }
+  } catch {
+    // Invalid state receives the normal callback's explicit error response.
+  }
   const sendPopupResult = (payload: Record<string, unknown>, message: string) => {
     res.send(`<!doctype html>
 <html>
@@ -48,7 +62,7 @@ export async function handleGitHubCallback(req: Request, res: Response): Promise
     <script>
       try {
         if (window.opener) {
-          window.opener.postMessage(${JSON.stringify(payload)}, '*');
+          window.opener.postMessage(${JSON.stringify(payload)}, ${JSON.stringify(env.appUrl)});
           window.close();
         } else {
           window.location.href = '/repositories';
@@ -60,6 +74,10 @@ export async function handleGitHubCallback(req: Request, res: Response): Promise
   };
 
   try {
+    if (req.query.error) {
+      sendPopupResult({ type: 'GITHUB_OAUTH_ERROR', error: 'GitHub authorization was cancelled or denied.' }, 'GitHub authorization was cancelled.');
+      return;
+    }
     const code = String(req.query.code || '');
     const state = String(req.query.state || '');
     if (!code || !state) {
@@ -70,8 +88,8 @@ export async function handleGitHubCallback(req: Request, res: Response): Promise
       return;
     }
 
-    const decoded = jwt.verify(state, env.jwtSecret) as { uid?: string; purpose?: string };
-    if (!decoded.uid || decoded.purpose !== 'github_oauth') {
+    const decoded = jwt.verify(state, env.jwtSecret, { maxAge: '10m' }) as { uid?: string; purpose?: string; nonce?: string };
+    if (!decoded.uid || !decoded.nonce || decoded.purpose !== 'github_oauth') {
       sendPopupResult(
         { type: 'GITHUB_OAUTH_ERROR', error: 'Invalid OAuth state.' },
         'Invalid or expired authorization state.'
@@ -80,11 +98,12 @@ export async function handleGitHubCallback(req: Request, res: Response): Promise
     }
 
     const gh = await exchangeGitHubCode(code);
-    await db.updateUser(decoded.uid, {
+    const updated = await db.updateUser(decoded.uid, {
       githubAccessToken: gh.accessToken,
       githubUsername: gh.username,
       githubAvatarUrl: gh.avatarUrl,
     });
+    if (!updated) throw new Error('The RepoMind account for this GitHub connection no longer exists.');
 
     sendPopupResult(
       { type: 'GITHUB_OAUTH_SUCCESS', githubUsername: gh.username },

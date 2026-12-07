@@ -1,6 +1,4 @@
 import AdmZip from 'adm-zip';
-import path from 'path';
-import os from 'os';
 import { isBinaryOrIgnored, isImportantFilePath, isLikelyTextBuffer } from '../../utils/chunker.ts';
 import { resolveSafeZipPath } from '../../utils/security.ts';
 import type { RawRepoFile } from '../github/githubService.ts';
@@ -10,12 +8,16 @@ const MAX_SINGLE_FILE_BYTES = 180_000;
 const MAX_TOTAL_UNCOMPRESSED_BYTES = 20 * 1024 * 1024; // 20 MB source text cap
 
 export function extractZipSafely(buffer: Buffer): RawRepoFile[] {
-  const zip = new AdmZip(buffer);
+  if (!buffer.length) throw new Error('The uploaded ZIP archive is empty.');
+  let zip: AdmZip;
+  try { zip = new AdmZip(buffer); } catch { throw new Error('The uploaded file is not a valid ZIP archive.'); }
   const entries = zip.getEntries();
-  const virtualRoot = path.join(os.tmpdir(), 'repomind-virtual-extract');
+  if (!entries.length) throw new Error('The ZIP archive contains no files.');
+  const virtualRoot = '/repomind-virtual-extract';
 
   const rawEntries: Array<{ path: string; buf: Buffer }> = [];
   let totalBytes = 0;
+  const seenPaths = new Set<string>();
 
   for (const entry of entries) {
     if (entry.isDirectory) continue;
@@ -30,9 +32,12 @@ export function extractZipSafely(buffer: Buffer): RawRepoFile[] {
     if (declaredSize > 5 * 1024 * 1024) continue; // Skip huge individual assets
 
     const normalized = entry.entryName.replace(/\\/g, '/').replace(/^\/+/, '');
+    if (seenPaths.has(normalized)) throw new Error('ZIP archive contains duplicate file paths.');
+    seenPaths.add(normalized);
     if (isBinaryOrIgnored(normalized)) continue;
 
-    const data = entry.getData();
+    let data: Buffer;
+    try { data = entry.getData(); } catch { throw new Error('The ZIP archive is corrupted or could not be extracted.'); }
     if (data.length > MAX_SINGLE_FILE_BYTES) continue;
     totalBytes += data.length;
     if (totalBytes > MAX_TOTAL_UNCOMPRESSED_BYTES) {

@@ -202,25 +202,25 @@ export function RepositoriesPage() {
       <div className="space-y-6">
         {/* Import Drawer/Panel */}
         {showImport && (
-          <section className="rounded-xl border border-blue-500/30 bg-[#111827] p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
+          <section className="rounded-2xl border border-[#DCEAF7] bg-white p-6 shadow-[0_10px_32px_-18px_rgba(21,90,168,.22)]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#DCEAF7]">
               <div>
-                <h2 className="font-display text-lg font-semibold text-white">
+                <h2 className="font-display text-lg font-semibold text-[#172B45]">
                   Connect or Upload a Repository
                 </h2>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-[#71849B] mt-1">
                   Source files are extracted safely, scanned for credentials, chunked, and indexed
                   with Gemini embeddings.
                 </p>
               </div>
-              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#0B0F19] border border-white/[0.08] shrink-0">
+              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F5F9FF] border border-[#DCEAF7] shrink-0">
                 <button
                   type="button"
                   onClick={() => setImportTab('url')}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                     importTab === 'url'
                       ? 'bg-blue-600 text-white'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-[#71849B] hover:text-[#172B45]'
                   }`}
                 >
                   GitHub URL
@@ -231,7 +231,7 @@ export function RepositoriesPage() {
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                     importTab === 'github'
                       ? 'bg-blue-600 text-white'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-[#71849B] hover:text-[#172B45]'
                   }`}
                 >
                   My GitHub
@@ -242,7 +242,7 @@ export function RepositoriesPage() {
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                     importTab === 'zip'
                       ? 'bg-blue-600 text-white'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-[#71849B] hover:text-[#172B45]'
                   }`}
                 >
                   Upload ZIP
@@ -259,7 +259,7 @@ export function RepositoriesPage() {
                     value={repoInput}
                     onChange={(e) => setRepoInput(e.target.value)}
                     placeholder="https://github.com/owner/repo or owner/repo (e.g. honojs/hono)"
-                    className="flex-1 rounded-lg border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
+                    className="flex-1 rounded-lg border border-[#DCEAF7] bg-white px-4 py-2.5 text-sm text-[#172B45] placeholder:text-[#9BB0C7] focus:outline-none focus:border-[#2998E8] focus:ring-2 focus:ring-[#2998E8]/15"
                   />
                   <button
                     type="submit"
@@ -290,12 +290,12 @@ export function RepositoriesPage() {
             {importTab === 'github' && (
               <div className="pt-5">
                 {!user?.githubConnected ? (
-                  <div className="rounded-lg border border-white/[0.08] bg-[#0B0F19] p-6 text-center">
+                  <div className="rounded-xl border border-[#DCEAF7] bg-[#F5F9FF] p-6 text-center">
                     <GitBranch className="w-6 h-6 text-violet-400 mx-auto mb-2" />
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-sm font-medium text-[#172B45]">
                       Connect your GitHub account
                     </p>
-                    <p className="mt-1 text-xs text-slate-400 max-w-md mx-auto">
+                    <p className="mt-1 text-xs text-[#71849B] max-w-md mx-auto">
                       {ghStatus?.oauthConfigured
                         ? 'Authorize read-only access via GitHub OAuth to browse and analyze your personal and organization repositories.'
                         : 'Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET on the server to enable GitHub OAuth, or import any public repository directly using the GitHub URL tab.'}
@@ -333,7 +333,7 @@ export function RepositoriesPage() {
                             className="flex items-center justify-between gap-4 px-4 py-3"
                           >
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-white truncate">
+                              <p className="text-sm font-medium text-[#172B45] truncate">
                                 {gr.fullName}
                               </p>
                               <p className="text-xs text-slate-500 truncate">

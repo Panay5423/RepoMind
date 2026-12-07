@@ -11,15 +11,15 @@ import {
   Upload,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
+import { ThemeToggle } from '../components/ThemeToggle.tsx';
 
 type PreviewTab = 'chat' | 'explorer' | 'architecture' | 'bugs';
 
 export function LandingPage() {
-  const { user, demoLogin } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [previewTab, setPreviewTab] = useState<PreviewTab>('chat');
   const [imgFailed, setImgFailed] = useState(false);
-  const [startingDemo, setStartingDemo] = useState(false);
 
   const handleConnectGitHubClick = async () => {
     if (user) {
@@ -29,30 +29,14 @@ export function LandingPage() {
     navigate('/auth?mode=login&next=/repositories?import=github');
   };
 
-  const handleQuickStart = async () => {
-    if (user) {
-      navigate('/dashboard');
-      return;
-    }
-    setStartingDemo(true);
-    try {
-      await demoLogin();
-      navigate('/dashboard');
-    } catch {
-      navigate('/auth');
-    } finally {
-      setStartingDemo(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-[#F8FAFC]">
+    <div className="landing-page min-h-screen bg-[#F4F8FD] text-[#172B45]">
       {/* Top Bar Contract: 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0F19]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#DCEAF7] bg-white/90 backdrop-blur-md">
         <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
           <Link
             to="/"
-            className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
+            className="font-display text-xl font-bold tracking-tight text-[#172B45] whitespace-nowrap shrink-0"
           >
             RepoMind
           </Link>
@@ -60,37 +44,34 @@ export function LandingPage() {
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-400">
             <a
               href="#capabilities"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#155AA8] transition-colors whitespace-nowrap shrink-0"
             >
               Capabilities
             </a>
             <a
               href="#workflow"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#155AA8] transition-colors whitespace-nowrap shrink-0"
             >
               Workflow
             </a>
             <a
               href="#preview"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#155AA8] transition-colors whitespace-nowrap shrink-0"
             >
               Architecture
-            </a>
-            <a
-              href="#pricing"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Pricing
             </a>
           </nav>
 
           <div className="shrink-0">
+            <div className="flex items-center gap-2">
+            <ThemeToggle compact />
             <Link
               to={user ? '/dashboard' : '/auth'}
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors whitespace-nowrap shrink-0"
             >
               <span>{user ? 'Open Workspace' : 'Get Started'}</span>
             </Link>
+            </div>
           </div>
         </div>
       </header>
@@ -99,38 +80,35 @@ export function LandingPage() {
       <section className="max-w-[1280px] mx-auto px-6 pt-16 pb-20 lg:pt-24 lg:pb-28">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center">
-            <p className="text-xs font-medium tracking-wider text-blue-400 uppercase mb-4">
+            <p className="hero-kicker text-xs font-bold tracking-wider uppercase mb-4">
               Repository Intelligence Platform
             </p>
             <h1
-              className="font-display font-bold tracking-tight text-white leading-[1.08]"
+              className="font-display font-bold tracking-tight text-[#172B45] leading-[1.08]"
               style={{
                 fontSize: 'clamp(2.25rem, 4vw, 3.75rem)',
                 textWrap: 'balance',
               }}
             >
-              Understand Your Codebase. Build Smarter.
+              Your entire codebase. Finally understood.
             </h1>
-            <p className="mt-6 text-base sm:text-lg text-slate-400 leading-relaxed max-w-xl">
-              Connect any GitHub repository or upload a source ZIP archive. RepoMind indexes your
-              file tree, maps module dependencies, detects vulnerabilities, generates documentation,
-              and answers engineering questions grounded in exact file paths and line numbers.
+            <p className="mt-6 text-base sm:text-lg text-[#536B84] leading-relaxed max-w-xl">
+              Explore architecture, uncover hidden bugs, understand unfamiliar code, and get
+              AI-powered insights across your entire repository.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => void handleQuickStart()}
-                disabled={startingDemo}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+              <Link
+                to={user ? '/dashboard' : '/auth'}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2998E8] hover:bg-[#187CC8] text-white text-sm font-bold transition-colors whitespace-nowrap shrink-0 shadow-lg shadow-blue-900/10"
               >
-                <span>{user ? 'Go to Dashboard' : startingDemo ? 'Opening Workspace...' : 'Get Started'}</span>
+                <span>Explore Your Repository</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
-              </button>
+              </Link>
               <button
                 type="button"
                 onClick={() => void handleConnectGitHubClick()}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-white/15 bg-[#111827] hover:bg-[#1A2234] text-slate-100 text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-[#DCEAF7] bg-white hover:bg-[#EAF4FF] text-[#172B45] text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 <GitBranch className="w-4 h-4 text-violet-400 shrink-0" />
                 <span>Connect GitHub</span>
@@ -149,7 +127,7 @@ export function LandingPage() {
           </div>
 
           <div className="lg:col-span-6 flex">
-            <div className="relative w-full rounded-xl border border-white/[0.08] bg-[#111827] overflow-hidden flex flex-col justify-between">
+            <div className="landing-hero-panel relative w-full rounded-xl border border-[#DCEAF7] bg-white overflow-hidden flex flex-col justify-between">
               {!imgFailed ? (
                 <div className="relative w-full h-full min-h-[320px]">
                   <img
@@ -511,102 +489,6 @@ export function LandingPage() {
               </p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Pricing (UI only) */}
-      <section id="pricing" className="max-w-[1280px] mx-auto px-6 py-20">
-        <div className="max-w-xl mb-12">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Transparent plans for solo developers and teams
-          </h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Pricing tiers shown for platform planning; all workspace features are active in this
-            deployment.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              tier: 'Developer',
-              audience: 'For individual engineers',
-              price: '$0',
-              cadence: 'forever',
-              limits: [
-                'Up to 5 active repositories',
-                'Public GitHub URLs & 25 MB ZIP uploads',
-                'RAG AI Code Chat & Architecture Graph',
-                'Markdown documentation export',
-              ],
-              highlight: false,
-            },
-            {
-              tier: 'Team',
-              audience: 'For scaling product teams',
-              price: '$29',
-              cadence: 'per seat / month',
-              limits: [
-                'Unlimited repositories & private GitHub OAuth',
-                'Deep Bug Detective & security pattern scans',
-                'Shared team conversation history',
-                'Priority Gemini analysis throughput',
-              ],
-              highlight: true,
-            },
-            {
-              tier: 'Enterprise',
-              audience: 'For regulated organizations',
-              price: 'Custom',
-              cadence: 'annual contract',
-              limits: [
-                'Dedicated MongoDB cluster & VPC deployment',
-                'Custom secret-scanning policy rules',
-                'SSO / SAML & audit trails',
-                'Dedicated solutions engineering',
-              ],
-              highlight: false,
-            },
-          ].map((plan) => (
-            <div
-              key={plan.tier}
-              className={`rounded-xl p-7 flex flex-col justify-between border ${
-                plan.highlight
-                  ? 'border-blue-500/50 bg-[#111827]'
-                  : 'border-white/[0.08] bg-[#111827]/60'
-              }`}
-            >
-              <div>
-                <p className="text-sm font-semibold text-white">{plan.tier}</p>
-                <p className="text-xs text-slate-400 mt-1">{plan.audience}</p>
-                <div className="mt-5 flex items-baseline gap-2">
-                  <span className="font-display text-3xl font-bold text-white tabular-nums">
-                    {plan.price}
-                  </span>
-                  <span className="text-xs text-slate-400">{plan.cadence}</span>
-                </div>
-                <ul className="mt-6 space-y-2.5 text-sm text-slate-300">
-                  {plan.limits.map((l) => (
-                    <li key={l} className="flex items-start gap-2">
-                      <span className="text-blue-400 mt-0.5">·</span>
-                      <span>{l}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/auth')}
-                className={`mt-8 w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-colors ${
-                  plan.highlight
-                    ? 'bg-blue-600 hover:bg-blue-500 text-white'
-                    : 'border border-white/10 hover:bg-white/[0.04] text-slate-200'
-                }`}
-              >
-                {plan.tier === 'Enterprise' ? 'Request Access' : `Start ${plan.tier}`}
-              </button>
-            </div>
-          ))}
         </div>
       </section>
 
