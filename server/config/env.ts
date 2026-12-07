@@ -8,6 +8,10 @@ const defaultAppUrl =
     ? 'https://repomind-ncsk.onrender.com'
     : 'http://localhost:3000';
 
+function isLoopbackHost(hostname: string): boolean {
+  return ['localhost', '127.0.0.1', '::1'].includes(hostname.toLowerCase());
+}
+
 function normalizeAppUrl(raw: string | undefined): string {
   const cleaned = (raw || defaultAppUrl)
     .trim()
@@ -17,10 +21,27 @@ function normalizeAppUrl(raw: string | undefined): string {
   try {
     const url = new URL(cleaned);
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
+    if (process.env.NODE_ENV === 'production' && isLoopbackHost(url.hostname)) throw new Error();
     return url.origin;
   } catch {
     console.warn(`[RepoMind] APP_URL is invalid; OAuth callback URLs will use ${defaultAppUrl}.`);
     return defaultAppUrl;
+  }
+}
+
+function normalizeGitHubCallbackUrl(raw: string | undefined, appUrl: string): string {
+  const fallback = `${appUrl}/auth/github/callback`;
+  const cleaned = (raw || '').trim().replace(/^['"]|['"]$/g, '');
+  if (!cleaned) return '';
+
+  try {
+    const url = new URL(cleaned);
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
+    if (process.env.NODE_ENV === 'production' && isLoopbackHost(url.hostname)) throw new Error();
+    return url.toString();
+  } catch {
+    console.warn(`[RepoMind] GITHUB_CALLBACK_URL is invalid; using ${fallback}.`);
+    return fallback;
   }
 }
 
@@ -39,16 +60,18 @@ function getJwtSecret(): string {
   return globalWithSecret.__repomindJwtSecret;
 }
 
+const appUrl = normalizeAppUrl(process.env.APP_URL);
+
 export const env = {
   port: Number(process.env.PORT || 3000),
   nodeEnv: process.env.NODE_ENV || 'development',
-  appUrl: normalizeAppUrl(process.env.APP_URL),
+  appUrl,
   mongodbUri: (process.env.MONGODB_URI || '').trim(),
   jwtSecret: getJwtSecret(),
   geminiApiKey: (process.env.GEMINI_API_KEY || '').trim(),
   githubClientId: (process.env.GITHUB_CLIENT_ID || '').trim(),
   githubClientSecret: (process.env.GITHUB_CLIENT_SECRET || '').trim(),
-  githubCallbackUrl: (process.env.GITHUB_CALLBACK_URL || '').trim(),
+  githubCallbackUrl: normalizeGitHubCallbackUrl(process.env.GITHUB_CALLBACK_URL, appUrl),
   githubLoginCallbackUrl: (process.env.GITHUB_LOGIN_CALLBACK_URL || '').trim(),
   githubFallbackToken: (process.env.GITHUB_TOKEN || '').trim(),
   // Email / SMTP (use a Google App Password for Gmail)
