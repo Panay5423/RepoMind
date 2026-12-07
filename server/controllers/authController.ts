@@ -8,6 +8,7 @@ import {
   buildGitHubOAuthUrl,
   exchangeGitHubCode,
   isGitHubOAuthConfigured,
+  resolveOAuthMessageOrigin,
 } from '../services/github/githubService.ts';
 import type { PublicUser } from '../../shared/types.ts';
 
@@ -106,7 +107,7 @@ export async function getMe(req: AuthenticatedRequest, res: Response): Promise<v
 }
 
 /** Returns the GitHub OAuth URL to use as a login/signup entry point */
-export async function getGitHubLoginUrl(_req: Request, res: Response): Promise<void> {
+export async function getGitHubLoginUrl(req: Request, res: Response): Promise<void> {
   if (!isGitHubOAuthConfigured()) {
     res.status(400).json({
       error:
@@ -115,7 +116,11 @@ export async function getGitHubLoginUrl(_req: Request, res: Response): Promise<v
     return;
   }
   // state carries purpose=github_login (no uid needed — user doesn't exist yet)
-  const state = jwt.sign({ purpose: 'github_login', nonce: crypto.randomBytes(32).toString('hex') }, env.jwtSecret, { expiresIn: '10m' });
+  const state = jwt.sign({
+    purpose: 'github_login',
+    nonce: crypto.randomBytes(32).toString('hex'),
+    origin: resolveOAuthMessageOrigin(req.query.origin),
+  }, env.jwtSecret, { expiresIn: '10m' });
   const url = buildGitHubOAuthUrl(state, true);
   res.json({ url });
 }
@@ -141,6 +146,15 @@ export async function exchangeGitHubLoginTicket(req: Request, res: Response): Pr
 
 /** OAuth callback for GitHub-as-login flow (creates account if first time, signs in otherwise) */
 export async function handleGitHubLoginCallback(req: Request, res: Response): Promise<void> {
+  let messageOrigin = env.appUrl;
+  try {
+    const signedState = String(req.query.state || '');
+    const statePayload = jwt.verify(signedState, env.jwtSecret, { maxAge: '10m' }) as { origin?: string };
+    messageOrigin = resolveOAuthMessageOrigin(statePayload.origin);
+  } catch {
+    // Keep the configured app origin for invalid or expired state.
+  }
+
   const sendResult = (payload: Record<string, unknown>, message: string) => {
     res.send(`<!doctype html>
 <html>
@@ -153,7 +167,7 @@ export async function handleGitHubLoginCallback(req: Request, res: Response): Pr
     <script>
       try {
         if (window.opener) {
-          window.opener.postMessage(${JSON.stringify(payload)}, ${JSON.stringify(env.appUrl)});
+          window.opener.postMessage(${JSON.stringify(payload)}, ${JSON.stringify(messageOrigin)});
           window.close();
         } else {
           window.location.href = '/dashboard';

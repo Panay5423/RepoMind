@@ -91,7 +91,8 @@ export const api = {
         method: 'POST',
       }),
     me: () => request<{ user: PublicUser }>('/api/auth/me'),
-    githubLoginUrl: () => request<{ url: string }>('/api/auth/github-login-url'),
+    githubLoginUrl: () =>
+      request<{ url: string }>(`/api/auth/github-login-url?origin=${encodeURIComponent(window.location.origin)}`),
     exchangeGitHubLoginTicket: (ticket: string) =>
       request<{ token: string; user: PublicUser }>('/api/auth/github-login-exchange', {
         method: 'POST', body: JSON.stringify({ ticket }),
@@ -117,7 +118,8 @@ export const api = {
         githubAvatarUrl: string | null;
         callbackUrl: string;
       }>('/api/github/status'),
-    authUrl: () => request<{ url: string }>('/api/github/auth-url'),
+    authUrl: () =>
+      request<{ url: string }>(`/api/github/auth-url?origin=${encodeURIComponent(window.location.origin)}`),
     repos: () => request<{ repos: GitHubRepoItem[] }>('/api/github/repos'),
     disconnect: () => request<{ ok: boolean }>('/api/github/disconnect', { method: 'POST' }),
   },

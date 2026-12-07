@@ -36,6 +36,17 @@ export function isGitHubOAuthConfigured(): boolean {
   return Boolean(env.githubClientId && env.githubClientSecret);
 }
 
+export function resolveOAuthMessageOrigin(value: unknown): string {
+  if (typeof value !== 'string') return env.appUrl;
+  try {
+    const origin = new URL(value);
+    if (!['http:', 'https:'].includes(origin.protocol)) return env.appUrl;
+    return origin.origin;
+  } catch {
+    return env.appUrl;
+  }
+}
+
 export function buildGitHubOAuthUrl(state: string, loginFlow = false): string {
   // GitHub OAuth Apps have one registered callback URL. Both sign-in and
   // account-linking use it; the signed state purpose selects the flow.

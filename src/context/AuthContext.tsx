@@ -23,6 +23,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState<boolean>(true);
   const { notify } = useToast();
   const popupRef = useRef<Window | null>(null);
+  const popupOriginRef = useRef<string | null>(null);
 
   const refreshUser = useCallback(async () => {
     const token = getStoredToken();
@@ -48,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin || event.source !== popupRef.current) return;
+      if (event.origin !== popupOriginRef.current || event.source !== popupRef.current) return;
       if (event.data?.type === 'GITHUB_OAUTH_SUCCESS') {
         notify(`Connected GitHub account @${event.data.githubUsername}`, 'success');
         void refreshUser();
@@ -100,6 +101,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const githubLogin = useCallback(async () => {
     try {
       const { url } = await api.auth.githubLoginUrl();
+      const redirectUri = new URL(url).searchParams.get('redirect_uri');
+      popupOriginRef.current = redirectUri ? new URL(redirectUri).origin : null;
       const popup = window.open(url, 'repomind_github_login', 'width=640,height=740');
       popupRef.current = popup;
       if (!popup) {
@@ -113,6 +116,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const connectGitHub = useCallback(async () => {
     try {
       const { url } = await api.github.authUrl();
+      const redirectUri = new URL(url).searchParams.get('redirect_uri');
+      popupOriginRef.current = redirectUri ? new URL(redirectUri).origin : null;
       const popup = window.open(url, 'repomind_github_oauth', 'width=640,height=740');
       popupRef.current = popup;
       if (!popup) {

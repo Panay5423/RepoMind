@@ -57,3 +57,7 @@ NODE_ENV=production npm start
 1. In Render's environment settings, set `GEMINI_API_KEY`, `JWT_SECRET`, and `APP_URL=https://repomind-ncsk.onrender.com`; optionally set `MONGODB_URI`.
 2. If using GitHub OAuth, set `GITHUB_CALLBACK_URL=https://repomind-ncsk.onrender.com/auth/github/callback` and register that exact URL as the Authorization callback URL in your GitHub OAuth App settings. Configure `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` on the server. Both GitHub sign-in and account linking use this callback.
 3. Run `npm run build` (builds both the Vite client into `dist/` and bundles `server.ts` into `server.js`), then start with `npm start`.
+
+### Vercel Frontend
+
+The root `vercel.json` config builds the Vite app into `dist`, rewrites client-side routes to `index.html`, and proxies `/api/*` requests to the Render backend at `https://repomind-ncsk.onrender.com`. Import this repository into Vercel with the repository root as the project root. Keep GitHub OAuth credentials and the registered callback URL on Render; the callback remains `https://repomind-ncsk.onrender.com/auth/github/callback`.

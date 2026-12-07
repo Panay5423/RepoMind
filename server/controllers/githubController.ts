@@ -9,6 +9,7 @@ import {
   exchangeGitHubCode,
   isGitHubOAuthConfigured,
   listUserGitHubRepos,
+  resolveOAuthMessageOrigin,
 } from '../services/github/githubService.ts';
 
 export async function getGitHubStatus(req: AuthenticatedRequest, res: Response): Promise<void> {
@@ -29,7 +30,7 @@ export async function getGitHubAuthUrl(req: AuthenticatedRequest, res: Response)
     });
     return;
   }
-  const state = jwt.sign({ uid: req.user!.id, purpose: 'github_oauth', nonce: crypto.randomBytes(32).toString('hex') }, env.jwtSecret, {
+  const state = jwt.sign({ uid: req.user!.id, purpose: 'github_oauth', nonce: crypto.randomBytes(32).toString('hex'), origin: resolveOAuthMessageOrigin(req.query.origin) }, env.jwtSecret, {
     expiresIn: '10m',
   });
   const url = buildGitHubOAuthUrl(state);
@@ -37,11 +38,13 @@ export async function getGitHubAuthUrl(req: AuthenticatedRequest, res: Response)
 }
 
 export async function handleGitHubCallback(req: Request, res: Response): Promise<void> {
+  let messageOrigin = env.appUrl;
   // One registered callback serves both integration and GitHub sign-in.
   // The signed state purpose selects which action to complete.
   try {
     const state = String(req.query.state || '');
-    const payload = jwt.verify(state, env.jwtSecret, { maxAge: '10m' }) as { purpose?: string };
+    const payload = jwt.verify(state, env.jwtSecret, { maxAge: '10m' }) as { purpose?: string; origin?: string };
+    messageOrigin = resolveOAuthMessageOrigin(payload.origin);
     if (payload.purpose === 'github_login') {
       const { handleGitHubLoginCallback } = await import('./authController.ts');
       await handleGitHubLoginCallback(req, res);
@@ -62,7 +65,7 @@ export async function handleGitHubCallback(req: Request, res: Response): Promise
     <script>
       try {
         if (window.opener) {
-          window.opener.postMessage(${JSON.stringify(payload)}, ${JSON.stringify(env.appUrl)});
+          window.opener.postMessage(${JSON.stringify(payload)}, ${JSON.stringify(messageOrigin)});
           window.close();
         } else {
           window.location.href = '/repositories';
